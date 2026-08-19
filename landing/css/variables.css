@@ -1,0 +1,38 @@
+:root {
+    /* Colors */
+    --color-primary: #715090;
+    --color-secondary: #894b64;
+    --color-tertiary: #b4136d;
+    --color-ivory: #fbf9f5;
+    --color-charcoal: #1b1c1a;
+    --color-gradient-start: #b76dff;
+    --color-gradient-end: #f751a1;
+    --color-error: #ba1a1a;
+    --color-on-background: #131b2e;
+    
+    --color-surface-container-low: #f2f3ff;
+    --color-surface-container: #eaedff;
+    --color-surface-container-high: #e2e7ff;
+    --color-surface-container-highest: #dbe2fd;
+    --color-surface-glass: rgba(251, 249, 245, 0.7);
+
+    --color-primary-container: #ddb7ff;
+    --color-on-primary-container: #644483;
+    --color-secondary-container: #ffb0cd;
+    --color-tertiary-container: #ffafcd;
+    --color-on-tertiary-container: #a1005f;
+
+    --color-on-surface-variant: #4b444f;
+    --color-outline: #7c7480;
+    
+    --color-primary-fixed: #f0dbff;
+
+    /* Typography */
+    --font-family-display: 'Libre Caslon Text', serif;
+    --font-family-body: 'Hanken Grotesk', sans-serif;
+    
+    /* Spacing */
+    --spacing-container-max: 1280px;
+    --spacing-margin-desktop: 80px;
+    --spacing-margin-mobile: 20px;
+}

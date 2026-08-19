@@ -1,0 +1,63 @@
+@media (max-width: 1023px) {
+    .hero-title {
+        font-size: 48px;
+    }
+}
+
+@media (max-width: 767px) {
+    .container {
+        padding-left: var(--spacing-margin-mobile);
+        padding-right: var(--spacing-margin-mobile);
+    }
+    
+    .hero-section {
+        min-height: auto;
+        padding-top: 64px;
+        padding-bottom: 64px;
+    }
+    
+    .hero-title {
+        font-size: 32px;
+        line-height: 1.2;
+    }
+
+    .hero-subtitle {
+        font-size: 16px;
+        margin-bottom: 48px;
+    }
+
+    .section-editorial, .section-updates, .section-faq, .section-cta {
+        padding: 64px 0;
+    }
+    
+    .section-title {
+        font-size: 36px;
+    }
+
+    .trusted-by-logos {
+        gap: 32px;
+    }
+    
+    .email-form-wrapper {
+        flex-direction: column;
+    }
+    
+    .btn-start-building {
+        width: 100%;
+        max-width: 448px;
+    }
+
+    .footer-top {
+        gap: 48px;
+    }
+
+    .footer-links {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .footer-badges {
+        flex-direction: column;
+        gap: 16px;
+    }
+}

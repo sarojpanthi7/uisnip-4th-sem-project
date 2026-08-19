@@ -1,0 +1,258 @@
+/* Hero Section */
+.hero-section {
+    position: relative;
+    min-height: 921px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 96px 0;
+    overflow: hidden;
+    background-color: var(--color-ivory);
+}
+
+.hero-shader-container {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+.hero-shader-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.hero-content {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.version-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 20px;
+    border-radius: 9999px;
+    background-color: rgba(255, 255, 255, 0.5);
+    border: 1px solid rgba(27, 28, 26, 0.1);
+    margin-bottom: 48px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.version-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: linear-gradient(to right, var(--color-gradient-start), var(--color-gradient-end));
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.version-text {
+    font-size: 10px;
+    color: rgba(27, 28, 26, 0.8);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-weight: 600;
+}
+
+.hero-title {
+    font-size: 48px;
+    margin-bottom: 32px;
+    font-weight: 700;
+    line-height: 1.05;
+    max-width: 1024px;
+    letter-spacing: -0.05em;
+    color: var(--color-charcoal);
+}
+
+@media (min-width: 768px) {
+    .hero-title { font-size: 72px; }
+}
+
+@media (min-width: 1024px) {
+    .hero-title { font-size: 92px; }
+}
+
+.hero-title-italic {
+    font-style: italic;
+    font-weight: 400;
+    opacity: 0.9;
+}
+
+.hero-subtitle {
+    font-size: 18px;
+    color: rgba(27, 28, 26, 0.7);
+    max-width: 672px;
+    margin: 0 auto 64px auto;
+    line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+    .hero-subtitle { font-size: 20px; }
+}
+
+.email-form-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+    max-width: 672px;
+    justify-content: center;
+    align-items: center;
+}
+
+@media (min-width: 640px) {
+    .email-form-wrapper { flex-direction: row; }
+}
+
+.email-input-group {
+    position: relative;
+    width: 100%;
+    max-width: 448px;
+}
+
+.email-input-glow {
+    position: absolute;
+    inset: -2px;
+    background: linear-gradient(to right, var(--color-gradient-start), var(--color-gradient-end));
+    border-radius: 9999px;
+    filter: blur(8px);
+    opacity: 0.3;
+    transition: opacity 1s;
+}
+
+.email-input-group:hover .email-input-glow {
+    opacity: 0.75;
+    transition-duration: 0.2s;
+}
+
+.email-input-inner {
+    position: relative;
+    background-color: #fff;
+    border: 1px solid rgba(27, 28, 26, 0.1);
+    border-radius: 9999px;
+    padding: 6px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+}
+
+.email-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--color-charcoal);
+    flex: 1;
+    padding: 0 24px;
+    font-size: 14px;
+}
+
+.email-input::placeholder {
+    color: rgba(27, 28, 26, 0.4);
+}
+
+.btn-start-building {
+    background-color: var(--color-charcoal);
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 14px 32px;
+    border-radius: 9999px;
+    transition: background-color 0.3s;
+    white-space: nowrap;
+}
+
+.btn-start-building:hover {
+    background-color: rgba(27, 28, 26, 0.9);
+}
+
+.trusted-by {
+    margin-top: 128px;
+    width: 100%;
+}
+
+.trusted-by-title {
+    color: rgba(27, 28, 26, 0.4);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    margin-bottom: 48px;
+}
+
+.trusted-by-logos {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 64px;
+    opacity: 0.6;
+    filter: grayscale(100%);
+}
+
+.logo-sincera {
+    font-family: var(--font-family-display);
+    font-weight: 700;
+    font-style: italic;
+    font-size: 24px;
+    color: var(--color-charcoal);
+}
+
+.logo-sardine {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-charcoal);
+}
+.logo-sardine-text {
+    font-weight: 700;
+    font-size: 24px;
+    text-transform: lowercase;
+}
+
+.logo-digitalhire {
+    font-weight: 700;
+    font-size: 24px;
+    color: var(--color-charcoal);
+}
+
+.logo-cococart {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--color-charcoal);
+}
+.logo-cococart-text {
+    font-weight: 700;
+    font-size: 24px;
+    text-transform: lowercase;
+}
+
+.logo-grocer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: var(--color-charcoal);
+}
+.logo-grocer-title {
+    font-weight: 700;
+    font-size: 20px;
+}
+.logo-grocer-subtitle {
+    font-size: 10px;
+    margin-top: -4px;
+    letter-spacing: -0.05em;
+}
