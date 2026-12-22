@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Admin - Components | UISNIP</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link href="css/layout.css" rel="stylesheet">
+    <link href="css/sidebar.css" rel="stylesheet">
+    <link href="css/forms.css" rel="stylesheet">
+    <style>
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: white;
+            border: 1px solid var(--admin-border);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #111827;
+            margin: 0;
+        }
+        .stat-label {
+            font-size: 13px;
+            color: #6b7280;
+            margin: 4px 0 0 0;
+        }
+        .filter-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .filter-input {
+            flex-grow: 1;
+            min-width: 200px;
+            background: white;
+            border: 1px solid var(--admin-border);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 14px;
+            outline: none;
+        }
+        .filter-select {
+            background: white;
+            border: 1px solid var(--admin-border);
+            border-radius: 8px;
+            padding: 8px 14px;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+        .badge-published {
+            background: #ecfdf5;
+            color: #059669;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .badge-draft {
+            background: #fef3c7;
+            color: #d97706;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="admin-body">
+
+    <!-- Top Bar -->
+    <div class="admin-topbar">
+        <div>Made for Quick Frontend Development — UISNIP PostgreSQL Engine</div>
+        <div class="admin-topbar-right">
+            <div class="admin-topbar-item">
+                <span class="material-symbols-outlined" style="font-size: 14px;">person</span> Admin
+            </div>
+            <div class="admin-topbar-divider"></div>
+            <div class="admin-topbar-item">
+                <span class="material-symbols-outlined" style="font-size: 14px;">mail</span> admin@uisnip.com
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="admin-header">
+        <div class="admin-header-left">
+            <div class="admin-logo-box">
+                <span class="material-symbols-outlined">dashboard</span>
+            </div>
+            <div class="admin-logo-text">
+                <h1>UISNIP</h1>
+                <p>Engineering Excellence</p>
+            </div>
+        </div>
+        <div class="admin-header-center">
+            <div class="admin-search">
+                <span class="material-symbols-outlined admin-search-icon">search</span>
+                <input type="text" id="header-search-input" placeholder="Search components, categories...">
+                <div class="admin-search-shortcut">
+                    <span class="material-symbols-outlined" style="font-size: 12px;">keyboard_command_key</span> K
+                </div>
+            </div>
+        </div>
+        <div class="admin-header-right">
+            <a href="../landing/components.html" class="btn-admin-secondary" target="_blank">
+                View Website
+                <span class="material-symbols-outlined" style="font-size: 16px;">open_in_new</span>
+            </a>
+            <a href="add-component.html" class="btn-admin-primary">
+                <span class="material-symbols-outlined" style="font-size: 18px;">add</span> Add Component
+            </a>
+        </div>
+    </header>
+
+    <!-- Wrapper -->
+    <div class="admin-wrapper">
+        
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <nav class="admin-sidebar-nav">
+                <div class="sidebar-section">
+                    <a href="components.html" class="sidebar-link active">
+                        <span class="material-symbols-outlined sidebar-link-icon">dashboard</span> Components
+                    </a>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>Manage</h3>
+                    <div class="sidebar-links">
+                        <a href="categories.html" class="sidebar-link">
+                            <span class="material-symbols-outlined sidebar-link-icon">folder_open</span> Categories
+                        </a>
+                        <a href="components.html" class="sidebar-link active">
+                            <span class="material-symbols-outlined sidebar-link-icon">category</span> Components
+                        </a>
+                        <a href="add-component.html" class="sidebar-link">
+                            <span class="material-symbols-outlined sidebar-link-icon">add_circle</span> Add Component
+                        </a>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Live Links</h3>
+                    <div class="sidebar-links">
+                        <a href="../landing/index.html" class="sidebar-link">
+                            <span class="material-symbols-outlined sidebar-link-icon">home</span> Landing Page
+                        </a>
+                        <a href="../landing/components.html" class="sidebar-link">
+                            <span class="material-symbols-outlined sidebar-link-icon">grid_view</span> Component Library
+                        </a>
+                    </div>
+                </div>
+            </nav>
+            <div class="admin-sidebar-footer">
+                <div class="admin-user-card">
+                    <div class="admin-user-info">
+                        <div class="admin-user-details">
+                            <div class="admin-avatar">A</div>
+                            <div class="admin-user-text">
+                                <h4>Admin User</h4>
+                                <p>admin@uisnip.com</p>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="../landing/login.html" class="admin-logout">
+                        <span class="material-symbols-outlined" style="font-size: 16px;">logout</span> Logout
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <div class="admin-scroll-area">
+                <div class="admin-content-inner">
+                    
+                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px;">
+                        <div>
+                            <h2 style="font-size: 24px; font-weight: 700; margin: 0 0 6px 0;">Component Library</h2>
+                            <p class="text-muted" style="margin: 0; font-size: 14px;">Manage, edit, publish and categorize your UI components.</p>
+                        </div>
+                        <a href="add-component.html" class="btn-admin-primary">
+                            <span class="material-symbols-outlined" style="font-size: 16px;">add</span> Add New Component
+                        </a>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div>
+                                <h3 class="stat-value" id="stat-total-comps">0</h3>
+                                <p class="stat-label">Total Components</p>
+                            </div>
+                            <span class="material-symbols-outlined" style="font-size: 32px; color: #7c3aed;">category</span>
+                        </div>
+                        <div class="stat-card">
+                            <div>
+                                <h3 class="stat-value" id="stat-published-comps">0</h3>
+                                <p class="stat-label">Published</p>
+                            </div>
+                            <span class="material-symbols-outlined" style="font-size: 32px; color: #059669;">check_circle</span>
+                        </div>
+                        <div class="stat-card">
+                            <div>
+                                <h3 class="stat-value" id="stat-total-cats">0</h3>
+                                <p class="stat-label">Categories</p>
+                            </div>
+                            <span class="material-symbols-outlined" style="font-size: 32px; color: #2563eb;">folder_open</span>
+                        </div>
+                    </div>
+
+                    <!-- Filter Bar -->
+                    <div class="filter-bar">
+                        <input type="text" id="table-search-input" class="filter-input" placeholder="Search components by name or description...">
+                        <select id="table-category-filter" class="filter-select">
+                            <option value="">All Categories</option>
+                        </select>
+                        <select id="table-status-filter" class="filter-select">
+                            <option value="">All Statuses</option>
+                            <option value="published">Published</option>
+                            <option value="draft">Draft</option>
+                        </select>
+                    </div>
+
+                    <!-- Components Table -->
+                    <div class="data-table-wrapper">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Tags</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="components-table-body">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; padding: 32px; color: #9ca3af;">Loading components from PostgreSQL...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+        
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/components.js"></script>
+</body>
+</html>

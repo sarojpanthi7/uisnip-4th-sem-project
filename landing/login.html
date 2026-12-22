@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Admin Login - UISNIP</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link href="css/variables.css" rel="stylesheet">
+    <link href="css/main.css" rel="stylesheet">
+    <link href="css/navbar.css" rel="stylesheet">
+    <link href="css/auth.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="top-bar-inner container">
+            <div class="top-bar-left">
+                <span>Made for Faster Frontend Development</span>
+            </div>
+            <div class="top-bar-right">
+                <a class="top-bar-link" href="login.html">
+                    <span class="material-symbols-outlined">lock</span> Admin Login
+                </a>
+                <span class="top-bar-divider"></span>
+                <span class="top-bar-link" style="pointer-events: none;">
+                    <span class="material-symbols-outlined">mail</span> help@uisnip.com
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="main-header">
+        <div class="header-inner container">
+            <div class="header-left">
+                <a class="logo-link group" href="index.html">
+                    <div class="logo-icon-wrapper">
+                        <img alt="UISNIP Logo" class="logo-icon"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuAqN3BQcp-agMuM5nB_SK6qj0_D56iM0xOHPHC-pL83Y3Hj7ugw8_YlLZK6-0Vht7SeBQZUYcv6EQHHbjJRrX4cc79VqqvSN8XI4O88l4r2s22fN4yKweolenju5qP-IAeUhz0SI6UoviuY_UmrFuelMLom1FIqQJ_SQsDV_lTGK5HBbIs3KXKZJTP_0gYIoaZYeN79g5o-5TZJjtOIOgj916nZe-fKRoTyKctyJViYO42gMDfcAYjg">
+                    </div>
+                    <div class="logo-text-wrapper">
+                        <span class="logo-title">UISNIP</span>
+                        <span class="logo-subtitle">Engineering Excellence</span>
+                    </div>
+                </a>
+
+                <nav class="main-nav">
+                    <a class="nav-link text-gradient" href="index.html">Home</a>
+
+                    <!-- Products Dropdown -->
+                    <div class="dropdown-wrapper">
+                        <button class="dropdown-trigger">
+                            Products <span class="material-symbols-outlined">expand_more</span>
+                        </button>
+                        <div class="dropdown-content">
+                            <div class="dropdown-grid">
+                                <a class="dropdown-item" href="components.html">
+                                    <span
+                                        class="material-symbols-outlined dropdown-item-icon icon-components">layers</span>
+                                    <div class="dropdown-item-text">
+                                        <div class="dropdown-item-title">Component Library</div>
+                                        <div class="dropdown-item-desc">150+ Pure HTML and CSS snippets</div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a class="nav-link" href="index.html#updates">Updates</a>
+
+                    <a class="nav-btn-highlight" href="components.html">
+                        <span class="material-symbols-outlined">dashboard_customize</span>
+                        Browse Components
+                    </a>
+                </nav>
+            </div>
+
+            <div class="header-right">
+                <button class="btn-primary" onclick="window.location.href='components.html'">
+                    Get Started
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-page">
+        <div class="auth-card">
+            <div class="auth-header">
+                <h1 class="auth-title">Welcome Back</h1>
+                <p class="auth-subtitle">Enter your credentials to access the admin suite.</p>
+            </div>
+
+            <form id="admin-login-form" class="auth-form">
+                <div class="auth-form-group">
+                    <label class="auth-label">Email Address</label>
+                    <div class="auth-input-wrapper">
+                        <span class="material-symbols-outlined auth-input-icon">mail</span>
+                        <input type="email" id="email" class="auth-input" placeholder="admin@uisnip.com" value="admin@uisnip.com" required>
+                    </div>
+                </div>
+
+                <div class="auth-form-group">
+                    <label class="auth-label">Password</label>
+                    <div class="auth-input-wrapper">
+                        <span class="material-symbols-outlined auth-input-icon">lock</span>
+                        <input type="password" id="password" class="auth-input" placeholder="••••••••" value="admin123" required>
+                        <button type="button" id="toggle-password" class="auth-input-action">
+                            <span class="material-symbols-outlined">visibility_off</span>
+                        </button>
+                    </div>
+                    <div id="login-error" class="auth-error"></div>
+                </div>
+
+                <div class="auth-options">
+                    <label class="auth-checkbox-label">
+                        <input type="checkbox" class="auth-checkbox">
+                        Remember Me
+                    </label>
+                    <!-- Forgot password removed as requested -->
+                </div>
+
+                <div class="auth-actions">
+                    <button type="submit" class="btn-auth-primary">Sign In</button>
+                    <a href="index.html" class="btn-auth-secondary">Back to Website</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <!-- JS -->
+    <script src="js/api.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/auth.js"></script>
+</body>
+</html>

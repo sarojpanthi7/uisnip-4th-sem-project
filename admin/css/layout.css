@@ -1,0 +1,240 @@
+:root {
+    --admin-primary: #7333F2;
+    --admin-surface: #fbf9f5;
+    --admin-surface-dark: #f4f1ea;
+    --admin-border: #e5e2db;
+    --admin-text: #1f2937;
+    --admin-text-muted: #6b7280;
+    --admin-bg-white: #ffffff;
+}
+
+body.admin-body {
+    background-color: var(--admin-surface);
+    color: var(--admin-text);
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Top Bar */
+.admin-topbar {
+    background-color: var(--admin-primary);
+    color: white;
+    padding: 6px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.admin-topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.admin-topbar-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+
+.admin-topbar-item:hover {
+    opacity: 0.8;
+}
+
+.admin-topbar-divider {
+    width: 1px;
+    height: 12px;
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+/* Header */
+.admin-header {
+    background-color: var(--admin-bg-white);
+    border-bottom: 1px solid var(--admin-border);
+    height: 68px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    flex-shrink: 0;
+}
+
+.admin-header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-logo-box {
+    width: 32px;
+    height: 32px;
+    background-color: #f3f4f6;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #374151;
+}
+
+.admin-logo-text h1 {
+    font-size: 18px;
+    font-weight: 700;
+    margin: 0;
+    line-height: 1;
+    letter-spacing: -0.5px;
+}
+
+.admin-logo-text p {
+    font-size: 10px;
+    text-transform: uppercase;
+    font-weight: 600;
+    color: var(--admin-text-muted);
+    margin: 4px 0 0 0;
+    letter-spacing: 0.5px;
+}
+
+.admin-header-center {
+    flex: 1;
+    max-width: 600px;
+    padding: 0 48px;
+}
+
+.admin-search {
+    position: relative;
+    width: 100%;
+}
+
+.admin-search-icon {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+    font-size: 16px;
+}
+
+.admin-search input {
+    width: 100%;
+    background-color: var(--admin-surface-dark);
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    padding: 8px 48px 8px 40px;
+    font-size: 14px;
+    outline: none;
+    transition: all 0.2s;
+}
+
+.admin-search input:focus {
+    border-color: var(--admin-primary);
+    box-shadow: 0 0 0 2px rgba(115, 51, 242, 0.2);
+}
+
+.admin-search-shortcut {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    padding: 2px 6px;
+    font-size: 10px;
+    color: #6b7280;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.admin-header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-admin-secondary {
+    padding: 8px 16px;
+    background: white;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s;
+    text-decoration: none;
+    color: var(--admin-text);
+}
+
+.btn-admin-secondary:hover {
+    background: #f9fafb;
+}
+
+.btn-admin-primary {
+    padding: 8px 16px;
+    background: var(--admin-text);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s;
+    text-decoration: none;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+}
+
+.btn-admin-primary:hover {
+    background: #111827;
+}
+
+/* Wrapper */
+.admin-wrapper {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+.admin-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    background-color: var(--admin-surface);
+}
+
+.admin-scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 32px;
+}
+
+.admin-content-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    padding-bottom: 48px;
+}
+
+/* Utility */
+.text-muted {
+    color: var(--admin-text-muted);
+}

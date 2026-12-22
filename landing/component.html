@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title id="html-title">UISNIP Components</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link href="css/variables.css" rel="stylesheet">
+    <link href="css/main.css" rel="stylesheet">
+    <link href="css/navbar.css" rel="stylesheet">
+    <link href="css/component-detail.css" rel="stylesheet">
+    
+    <style id="dynamic-component-style">
+        /* Injected dynamically */
+    </style>
+    <style>
+        .custom-color-input {
+            opacity: 0;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .color-swatch {
+            position: relative;
+            overflow: hidden;
+        }
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-card {
+            background: #ffffff;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 520px;
+            padding: 28px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: modalFadeIn 0.2s ease;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .toast-notify {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #111827;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 10000;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+        }
+        .toast-notify.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="top-bar-inner container">
+            <div class="top-bar-left">
+                <span>Made for Faster Frontend Development</span>
+            </div>
+            <div class="top-bar-right">
+                <a class="top-bar-link" href="login.html">
+                    <span class="material-symbols-outlined">lock</span> Admin Login
+                </a>
+                <span class="top-bar-divider"></span>
+                <a class="top-bar-link" href="../admin/components.html" style="color: #f751a1;">
+                    <span class="material-symbols-outlined">settings</span> Admin Studio
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="main-header">
+        <div class="header-inner container">
+            <div class="header-left">
+                <a class="logo-link group" href="index.html">
+                    <div class="logo-icon-wrapper">
+                        <img alt="UISNIP Logo" class="logo-icon"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuAqN3BQcp-agMuM5nB_SK6qj0_D56iM0xOHPHC-pL83Y3Hj7ugw8_YlLZK6-0Vht7SeBQZUYcv6EQHHbjJRrX4cc79VqqvSN8XI4O88l4r2s22fN4yKweolenju5qP-IAeUhz0SI6UoviuY_UmrFuelMLom1FIqQJ_SQsDV_lTGK5HBbIs3KXKZJTP_0gYIoaZYeN79g5o-5TZJjtOIOgj916nZe-fKRoTyKctyJViYO42gMDfcAYjg">
+                    </div>
+                    <div class="logo-text-wrapper">
+                        <span class="logo-title">UISNIP</span>
+                        <span class="logo-subtitle">Engineering Excellence</span>
+                    </div>
+                </a>
+
+                <nav class="main-nav">
+                    <a class="nav-link text-gradient" href="index.html">Home</a>
+                    <a class="nav-link" href="components.html">Component Library</a>
+                    <a class="nav-btn-highlight" href="components.html">
+                        <span class="material-symbols-outlined">dashboard_customize</span>
+                        Browse Components
+                    </a>
+                </nav>
+            </div>
+
+            <div class="header-right">
+                <button class="btn-primary" onclick="window.location.href='components.html'">
+                    Browse All
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="app-layout">
+        <!-- Left Sidebar -->
+        <aside class="sidebar sidebar-left">
+            <div class="sidebar-content">
+                <div class="sidebar-search-wrapper">
+                    <span class="material-symbols-outlined sidebar-search-icon">search</span>
+                    <input class="sidebar-search-input" id="sidebar-search-input" placeholder="Search components..." type="text">
+                    <span class="sidebar-search-shortcut">⌘K</span>
+                </div>
+                
+                <nav>
+                    <div class="sidebar-nav-group-title">Components</div>
+                    <ul class="sidebar-nav-list" id="sidebar-categories-list">
+                        <!-- Loaded dynamically from PostgreSQL API -->
+                        <li style="padding: 12px; color: #9ca3af; font-size: 13px;">Loading components...</li>
+                    </ul>
+                </nav>
+                
+                <div class="sidebar-footer">
+                    <div class="sidebar-copyright">
+                        © 2026 UISNIP<br>All rights reserved.
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Content Canvas -->
+        <section class="main-content">
+            <!-- Breadcrumbs -->
+            <nav class="breadcrumbs">
+                <span class="material-symbols-outlined" style="font-size: 16px;">home</span>
+                <span class="material-symbols-outlined" style="font-size: 16px;">chevron_right</span>
+                <a href="components.html" style="color:inherit; text-decoration:none;">Components</a>
+                <span class="material-symbols-outlined" style="font-size: 16px;">chevron_right</span>
+                <span id="breadcrumb-category">Category</span>
+                <span class="material-symbols-outlined" style="font-size: 16px;">chevron_right</span>
+                <span class="active" id="breadcrumb-component">Component</span>
+            </nav>
+            
+            <!-- Header -->
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title" id="component-title">Loading...</h1>
+                    <p class="page-subtitle" id="component-desc"></p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn-icon-sm bg-white" id="btn-like" title="Like this component">
+                        <span class="material-symbols-outlined" style="font-size:20px; color:#ef4444;">favorite</span>
+                        <span id="like-count" style="font-size:12px; font-weight:600; margin-left:4px;">0</span>
+                    </button>
+                    <button class="btn-icon-sm bg-white" id="btn-share" title="Share link">
+                        <span class="material-symbols-outlined" style="font-size:20px;">share</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Tags -->
+            <div class="tag-list" id="component-tags">
+                <div class="tag"><span class="material-symbols-outlined">html</span> Pure HTML &amp; CSS</div>
+            </div>
+            
+            <!-- Preview Area -->
+            <div class="preview-card">
+                <div class="preview-header">
+                    <span class="preview-title">Live Preview</span>
+                    <button class="btn-icon-sm bg-white" id="btn-reset-preview" title="Reset playground" style="font-size:12px; padding:4px 8px; width:auto; border:none; display:flex; align-items:center; gap:4px; color:#6b7280;">
+                        <span class="material-symbols-outlined" style="font-size:16px;">restart_alt</span> Reset
+                    </button>
+                </div>
+                <div class="preview-canvas" style="min-height: 280px; display:flex; align-items:center; justify-content:center;">
+                    <div class="preview-glow"></div>
+                    
+                    <!-- THE COMPONENT CONTAINER -->
+                    <div class="demo-component" id="demo-component-container">
+                        <!-- Component HTML rendered here -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Code Section -->
+            <div class="code-card">
+                <div class="code-header">
+                    <div class="code-tabs">
+                        <button class="code-tab active" data-tab="html">HTML</button>
+                        <button class="code-tab" data-tab="css">CSS</button>
+                    </div>
+                    <button class="btn-icon-sm bg-white" style="border:none;" id="btn-copy-code" title="Copy code to clipboard">
+                        <span class="material-symbols-outlined">content_copy</span>
+                    </button>
+                </div>
+                <div class="code-content" id="tab-html">
+                    <pre><code id="code-snippet-html"></code></pre>
+                </div>
+                <div class="code-content" id="tab-css" style="display: none;">
+                    <pre><code id="code-snippet-css"></code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Sidebar (Playground) -->
+        <aside class="sidebar sidebar-right">
+            <div class="playground-header">
+                <h3 class="playground-title">Playground</h3>
+                <p class="playground-subtitle">Customize the component variety in real-time.</p>
+            </div>
+            
+            <!-- Dynamic Controls Container -->
+            <div id="dynamic-controls-container">
+                <!-- Injected dynamically based on component variables -->
+            </div>
+            
+            <div class="action-buttons" style="margin-top: 24px;">
+                <button class="btn-action btn-action-primary" id="btn-copy-html">
+                    <span class="material-symbols-outlined">code</span> Copy HTML
+                </button>
+                <button class="btn-action btn-action-secondary" id="btn-copy-css">
+                    <span class="material-symbols-outlined">css</span> Copy CSS
+                </button>
+            </div>
+
+            <!-- Upload / Save Variety Button -->
+            <div style="margin-top: 14px;">
+                <button class="btn-action" id="btn-open-upload-modal" style="width:100%; background: linear-gradient(135deg, #7c3aed, #4f46e5); color:white; border:none; display:flex; align-items:center; justify-content:center; gap:8px; padding:11px 16px; border-radius:10px; font-weight:600; cursor:pointer; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.25);">
+                    <span class="material-symbols-outlined" style="font-size:18px;">cloud_upload</span> Upload Custom Variety
+                </button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Upload Variety Modal -->
+    <div class="modal-overlay" id="upload-modal">
+        <div class="modal-card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                <h3 style="margin: 0; font-size: 18px; font-weight: 700; color: #111827;">Upload Custom Variety</h3>
+                <button id="btn-close-modal" style="background: none; border: none; cursor: pointer; color: #9ca3af;">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <p style="font-size: 13px; color: #6b7280; margin: 0 0 16px 0;">Publish your customized variety of this component to the UISNIP component library.</p>
+            
+            <form id="upload-variety-form" style="display: flex; flex-direction: column; gap: 14px;">
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Variety Name</label>
+                    <input type="text" id="variety-name" class="control-input" required placeholder="e.g. Neon Gradient Variant" style="width: 100%;">
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Category</label>
+                    <select id="variety-category" class="control-input" style="width: 100%; cursor: pointer;">
+                        <!-- Categories dynamically loaded -->
+                    </select>
+                </div>
+                <div>
+                    <label style="display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px;">Description (Optional)</label>
+                    <textarea id="variety-desc" class="control-input" rows="2" style="width: 100%; resize: vertical;" placeholder="Brief description of your customized variety..."></textarea>
+                </div>
+
+                <div style="display: flex; gap: 10px; margin-top: 10px;">
+                    <button type="button" id="btn-cancel-modal" style="flex: 1; padding: 10px; background: #f3f4f6; color: #4b5563; border: none; border-radius: 8px; font-weight: 600; cursor: pointer;">Cancel</button>
+                    <button type="submit" id="btn-submit-variety" style="flex: 2; padding: 10px; background: #7c3aed; color: #ffffff; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;">
+                        <span class="material-symbols-outlined" style="font-size: 18px;">upload</span> Publish Variety
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div class="toast-notify" id="toast-notify">
+        <span class="material-symbols-outlined" style="color: #10b981;">check_circle</span>
+        <span id="toast-message">Action completed successfully</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/component-detail.js"></script>
+</body>
+</html>

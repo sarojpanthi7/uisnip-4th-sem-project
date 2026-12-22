@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>Admin - Add New Component | UISNIP</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <!-- CSS -->
+    <link href="css/layout.css" rel="stylesheet">
+    <link href="css/sidebar.css" rel="stylesheet">
+    <link href="css/forms.css" rel="stylesheet">
+    
+    <style id="editor-preview-styles">
+        /* Injected dynamically for the preview */
+    </style>
+    <style>
+        .code-editor-box {
+            border: 1px solid var(--admin-border);
+            border-radius: 12px;
+            overflow: hidden;
+            background: white;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+        }
+        .code-editor-header {
+            padding: 10px 16px;
+            background: #f9fafb;
+            border-bottom: 1px solid var(--admin-border);
+            font-size: 13px;
+            font-weight: 600;
+            color: #374151;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .code-editor-textarea {
+            width: 100%;
+            min-height: 180px;
+            border: none;
+            padding: 14px 16px;
+            font-family: 'Fira Code', Consolas, Monaco, monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #1f2937;
+            background: #ffffff;
+            outline: none;
+            resize: vertical;
+            box-sizing: border-box;
+        }
+        .code-editor-textarea:focus {
+            background: #fcfcfc;
+        }
+        .preview-canvas-box {
+            min-height: 200px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fafaf9;
+            background-image: radial-gradient(rgba(0,0,0,0.06) 1px, transparent 1px);
+            background-size: 14px 14px;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid var(--admin-border);
+            overflow: auto;
+        }
+        .toast-notify {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #111827;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 10000;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+        }
+        .toast-notify.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="admin-body">
+
+    <!-- Top Bar -->
+    <div class="admin-topbar">
+        <div>UISNIP Admin Studio — PostgreSQL Dynamic Engine</div>
+        <div class="admin-topbar-right">
+            <div class="admin-topbar-item">
+                <span class="material-symbols-outlined" style="font-size: 14px;">person</span> Admin
+            </div>
+            <div class="admin-topbar-divider"></div>
+            <div class="admin-topbar-item">
+                <span class="material-symbols-outlined" style="font-size: 14px;">mail</span> admin@uisnip.com
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="admin-header">
+        <div class="admin-header-left">
+            <div class="admin-logo-box">
+                <span class="material-symbols-outlined">dashboard</span>
+            </div>
+            <div class="admin-logo-text">
+                <h1>UISNIP</h1>
+                <p>Engineering Excellence</p>
+            </div>
+        </div>
+        <div class="admin-header-center">
+            <div style="font-weight: 600; font-size: 15px; color: #111827;">
+                Component Studio
+            </div>
+        </div>
+        <div class="admin-header-right" style="gap: 10px;">
+            <a href="components.html" class="btn-admin-secondary">
+                Cancel
+            </a>
+            <button id="btn-save-draft" class="btn-admin-secondary" style="border: 1px solid #d1d5db;">
+                <span class="material-symbols-outlined" style="font-size: 16px;">save</span> Save Draft
+            </button>
+            <button id="btn-publish-comp" class="btn-admin-primary">
+                <span class="material-symbols-outlined" style="font-size: 16px;">cloud_upload</span> Publish Component
+            </button>
+        </div>
+    </header>
+
+    <!-- Wrapper -->
+    <div class="admin-wrapper">
+        
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <nav class="admin-sidebar-nav">
+                <div class="sidebar-section">
+                    <a href="components.html" class="sidebar-link">
+                        <span class="material-symbols-outlined sidebar-link-icon">arrow_back</span> Back to Components
+                    </a>
+                </div>
+                
+                <div class="sidebar-section">
+                    <h3>Manage</h3>
+                    <div class="sidebar-links">
+                        <a href="categories.html" class="sidebar-link">
+                            <span class="material-symbols-outlined sidebar-link-icon">folder_open</span> Categories
+                        </a>
+                        <a href="components.html" class="sidebar-link active">
+                            <span class="material-symbols-outlined sidebar-link-icon">category</span> Components
+                        </a>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Live Links</h3>
+                    <div class="sidebar-links">
+                        <a href="../landing/components.html" target="_blank" class="sidebar-link">
+                            <span class="material-symbols-outlined sidebar-link-icon">open_in_new</span> Public Library
+                        </a>
+                    </div>
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main">
+            <div class="admin-scroll-area">
+                <div class="admin-content-inner">
+                    
+                    <div>
+                        <div style="display: flex; align-items: center; font-size: 14px; color: #6b7280; margin-bottom: 12px; gap: 8px;">
+                            <a href="components.html" style="color: inherit; text-decoration: none;">Components</a>
+                            <span class="material-symbols-outlined" style="font-size: 14px;">chevron_right</span>
+                            <span style="color: #1f2937; font-weight: 500;" id="page-subtitle-action">Add New Component</span>
+                        </div>
+                        <h2 style="font-size: 24px; font-weight: 700; margin: 0 0 4px 0;" id="page-heading">Add New Component</h2>
+                        <p class="text-muted" style="margin: 0; font-size: 14px;">Create custom HTML &amp; CSS components grouped by category with real-time interactive playground controls.</p>
+                    </div>
+
+                    <!-- Component Information -->
+                    <section class="admin-card">
+                        <div class="admin-card-header">
+                            <div class="admin-card-badge">1</div>
+                            Component Information
+                        </div>
+                        <div class="form-grid">
+                            <div style="display: flex; flex-direction: column; gap: 16px;">
+                                <div class="form-group">
+                                    <label class="form-label">Component Name *</label>
+                                    <input type="text" id="comp-name" class="form-input" placeholder="e.g. Modern Primary Button" required>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Tags (comma-separated)</label>
+                                    <input type="text" id="comp-tags" class="form-input" placeholder="Pure HTML & CSS, Responsive, Accessible" value="Pure HTML & CSS, Responsive">
+                                    <div class="form-hint">Shown as filterable badges on the component</div>
+                                </div>
+                            </div>
+                            <div style="display: flex; flex-direction: column; gap: 16px;">
+                                <div class="form-group">
+                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                        <label class="form-label">Category *</label>
+                                        <a href="categories.html" style="font-size: 12px; color: #7c3aed; text-decoration: none; font-weight: 600;">+ Manage Categories</a>
+                                    </div>
+                                    <select id="comp-category" class="form-select" required>
+                                        <option value="">Loading categories...</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Description (optional)</label>
+                                    <textarea id="comp-desc" class="form-textarea" placeholder="A short description of this component..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Component Code -->
+                    <section>
+                        <div class="admin-card-header" style="margin-bottom: 16px;">
+                            <div class="admin-card-badge">2</div>
+                            Component Code (HTML &amp; CSS)
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 20px;">
+                            <div class="code-editor-box">
+                                <div class="code-editor-header">
+                                    <span>HTML Structure</span>
+                                    <span style="font-size: 11px; font-weight: 400; color: #6b7280;">Live update on typing</span>
+                                </div>
+                                <textarea id="comp-html" class="code-editor-textarea" rows="6" placeholder="<button class=&quot;uisnip-btn&quot;>&#10;  <span class=&quot;btn-text&quot;>Click Me</span>&#10;</button>"><button class="uisnip-btn">
+  <span class="btn-text">Get Started</span>
+  <span class="material-symbols-outlined">arrow_forward</span>
+</button></textarea>
+                            </div>
+
+                            <div class="code-editor-box">
+                                <div class="code-editor-header">
+                                    <span>CSS Styles</span>
+                                    <span style="font-size: 11px; font-weight: 400; color: #6b7280;">Live injected into preview</span>
+                                </div>
+                                <textarea id="comp-css" class="code-editor-textarea" rows="10" placeholder=".uisnip-btn {&#10;  background: #1b1c1a;&#10;  color: #fff;&#10;}">.uisnip-btn {
+  background-color: #1b1c1a;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 32px;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.uisnip-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+}</textarea>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div style="display: flex; gap: 14px; margin-top: 10px; margin-bottom: 40px;">
+                        <button id="btn-bottom-publish" class="btn-admin-primary" style="padding: 12px 28px; font-size: 15px;">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">cloud_upload</span> Publish Component
+                        </button>
+                        <button id="btn-bottom-draft" class="btn-admin-secondary" style="padding: 12px 24px; font-size: 15px;">
+                            Save as Draft
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </main>
+
+        <!-- Right Sidebar (Live Preview & Config) -->
+        <aside class="admin-right-sidebar">
+            <div class="config-header">
+                <h3 style="margin: 0; font-size: 15px; font-weight: 600; color: #111827;">Live Preview</h3>
+                <p style="margin: 2px 0 0 0; font-size: 12px; color: #6b7280;">Interactive real-time preview</p>
+            </div>
+            
+            <div class="config-body" style="padding: 16px; overflow-y: auto;">
+                <div class="preview-canvas-box" id="admin-preview-canvas">
+                    <!-- Live element rendered here -->
+                </div>
+                
+                <div class="config-tabs">
+                    <button class="config-tab active">Interactive Playground</button>
+                </div>
+
+                <div class="config-section">
+                    <h4>Content Variable</h4>
+                    <div class="config-row">
+                        <div class="config-label">Text Content</div>
+                        <input type="text" id="pg-var-text" class="form-input" style="width: 130px;" value="Get Started">
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h4>Appearance</h4>
+                    <div class="config-row">
+                        <div class="config-label">Variant</div>
+                        <select id="pg-var-variant" class="form-select" style="width: 130px; padding: 4px 8px;">
+                            <option value="Filled">Filled</option>
+                            <option value="Outline">Outline</option>
+                            <option value="Ghost">Ghost</option>
+                        </select>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-label">Theme Color</div>
+                        <input type="color" id="pg-var-color" value="#1b1c1a" style="border: none; width: 36px; height: 32px; cursor: pointer; border-radius: 6px; background: none;">
+                    </div>
+                </div>
+
+                <div class="config-section">
+                    <h4>Spacing &amp; Radius</h4>
+                    <div class="config-row">
+                        <div class="config-label">Border Radius</div>
+                        <div style="display: flex; align-items: center; gap: 8px; width: 130px;">
+                            <input type="range" id="pg-var-radius" min="0" max="32" value="8" style="width: 100%;">
+                            <span id="pg-val-radius" style="font-size: 11px; font-family: monospace; background: #f9fafb; border: 1px solid #e5e7eb; padding: 2px 4px; border-radius: 4px;">8px</span>
+                        </div>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-label">Padding X</div>
+                        <div style="display: flex; align-items: center; gap: 8px; width: 130px;">
+                            <input type="range" id="pg-var-padx" min="4" max="64" value="32" style="width: 100%;">
+                            <span id="pg-val-padx" style="font-size: 11px; font-family: monospace; background: #f9fafb; border: 1px solid #e5e7eb; padding: 2px 4px; border-radius: 4px;">32px</span>
+                        </div>
+                    </div>
+                    <div class="config-row">
+                        <div class="config-label">Padding Y</div>
+                        <div style="display: flex; align-items: center; gap: 8px; width: 130px;">
+                            <input type="range" id="pg-var-pady" min="2" max="32" value="12" style="width: 100%;">
+                            <span id="pg-val-pady" style="font-size: 11px; font-family: monospace; background: #f9fafb; border: 1px solid #e5e7eb; padding: 2px 4px; border-radius: 4px;">12px</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </aside>
+
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-notify" id="admin-toast">
+        <span class="material-symbols-outlined" style="color: #10b981;">check_circle</span>
+        <span id="admin-toast-text">Saved successfully</span>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/api.js"></script>
+    <script src="js/component-editor.js"></script>
+</body>
+</html>
