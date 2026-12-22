@@ -29,10 +29,10 @@ router.get('/categories', async (req, res, next) => {
   }
 });
 
-// 2. Get published components (with filters: category, search, tag, featured)
+// 2. Get published components (with filters: category, search, tag, featured, limit)
 router.get('/components', async (req, res, next) => {
   try {
-    const { category, search, tag, featured } = req.query;
+    const { category, search, tag, featured, limit } = req.query;
     let sql = `
       SELECT 
         c.id, 
@@ -81,7 +81,13 @@ router.get('/components', async (req, res, next) => {
       sql += ` AND $${params.length} = ANY(c.tags)`;
     }
 
-    sql += ` ORDER BY c.id ASC`;
+    sql += ` ORDER BY c.id DESC`;
+
+    const parsedLimit = parseInt(limit, 10);
+    if (!Number.isNaN(parsedLimit) && parsedLimit > 0) {
+      params.push(parsedLimit);
+      sql += ` LIMIT $${params.length}`;
+    }
 
     const result = await query(sql, params);
     res.json({

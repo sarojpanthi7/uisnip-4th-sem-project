@@ -34,7 +34,8 @@ async function initDatabase() {
       { name: 'Cards', slug: 'cards', icon: 'web_asset', description: 'Interactive card snippets for content presentation', order: 2 },
       { name: 'Navigation', slug: 'navigation', icon: 'navigation', description: 'Navbars, docks, breadcrumbs and menus', order: 3 },
       { name: 'Inputs', slug: 'inputs', icon: 'edit_note', description: 'Form inputs, search bars, toggles and selectors', order: 4 },
-      { name: 'Feedback & Loaders', slug: 'feedback-loaders', icon: 'progress_activity', description: 'Spinners, steppers, badges and skeleton loaders', order: 5 }
+      { name: 'Feedback & Loaders', slug: 'feedback-loaders', icon: 'progress_activity', description: 'Spinners, steppers, badges and skeleton loaders', order: 5 },
+      { name: 'Lists', slug: 'lists', icon: 'format_list_bulleted', description: 'Bulleted, numbered, dashed and checklist snippets', order: 6 }
     ];
 
     for (const cat of categories) {
@@ -45,6 +46,13 @@ async function initDatabase() {
     }
     console.log('✓ Categories seeded.');
   }
+
+  // Ensure Lists category exists on existing databases
+  await query(
+    `INSERT INTO categories (name, slug, icon, description, display_order)
+     VALUES ('Lists', 'lists', 'format_list_bulleted', 'Bulleted, numbered, dashed and checklist snippets', 6)
+     ON CONFLICT (slug) DO NOTHING`
+  );
 
   // 3. Check and Seed Components
   const compCheck = await query('SELECT COUNT(*) FROM components');
