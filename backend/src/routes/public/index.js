@@ -29,10 +29,10 @@ router.get('/categories', async (req, res, next) => {
   }
 });
 
-// 2. Get published components (with filters: category, search, tag)
+// 2. Get published components (with filters: category, search, tag, featured)
 router.get('/components', async (req, res, next) => {
   try {
-    const { category, search, tag } = req.query;
+    const { category, search, tag, featured } = req.query;
     let sql = `
       SELECT 
         c.id, 
@@ -48,6 +48,7 @@ router.get('/components', async (req, res, next) => {
         c.html_code, 
         c.css_code, 
         c.status,
+        c.is_featured,
         c.likes,
         c.created_at
       FROM components c
@@ -55,6 +56,10 @@ router.get('/components', async (req, res, next) => {
       WHERE c.status = 'published'
     `;
     const params = [];
+
+    if (featured === 'true') {
+      sql += ` AND c.is_featured = TRUE`;
+    }
 
     if (category) {
       params.push(category);

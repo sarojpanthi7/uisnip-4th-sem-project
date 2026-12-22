@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS components (
   status VARCHAR(20) DEFAULT 'published',
   preview_bg VARCHAR(50) DEFAULT 'default',
   variables JSONB DEFAULT '{}'::JSONB,
+  is_featured BOOLEAN DEFAULT FALSE,
   likes INT DEFAULT 0,
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()

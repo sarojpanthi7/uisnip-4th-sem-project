@@ -1,9 +1,10 @@
 // UISNIP Browse Components Library Controller
 document.addEventListener('DOMContentLoaded', async () => {
+    const urlParams = new URLSearchParams(window.location.search);
     let allCategories = [];
     let allComponents = [];
-    let selectedCategory = '';
-    let searchQuery = '';
+    let selectedCategory = (urlParams.get('category') || '').trim();
+    let searchQuery = (urlParams.get('search') || '').trim().toLowerCase();
 
     const grid = document.getElementById('components-grid');
     const pillsContainer = document.getElementById('category-pills-container');
@@ -11,6 +12,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     const sidebarList = document.getElementById('sidebar-categories-list');
     const sidebarSearch = document.getElementById('sidebar-search-input');
     const injectedStyles = document.getElementById('components-injected-styles');
+
+    if (sidebarSearch && searchQuery) {
+        sidebarSearch.value = searchQuery;
+    }
 
     // 1. Initial Load
     async function loadData() {

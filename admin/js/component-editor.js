@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const categorySelect = document.getElementById('comp-category');
     const descInput = document.getElementById('comp-desc');
     const tagsInput = document.getElementById('comp-tags');
+    const featuredInput = document.getElementById('comp-featured');
     const htmlTextarea = document.getElementById('comp-html');
     const cssTextarea = document.getElementById('comp-css');
 
@@ -191,6 +192,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             descInput.value = existingComponent.description || '';
             tagsInput.value = Array.isArray(existingComponent.tags) ? existingComponent.tags.join(', ') : (existingComponent.tags || '');
+            if (featuredInput) featuredInput.checked = Boolean(existingComponent.is_featured);
             htmlTextarea.value = existingComponent.html_code;
             cssTextarea.value = existingComponent.css_code;
 
@@ -339,7 +341,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             css_code: cssCode,
             tags,
             variables,
-            status: targetStatus
+            status: targetStatus,
+            is_featured: featuredInput ? Boolean(featuredInput.checked) : false
         };
 
         [btnPublish, btnDraft, btnBottomPublish, btnBottomDraft].forEach(b => { if (b) b.disabled = true; });

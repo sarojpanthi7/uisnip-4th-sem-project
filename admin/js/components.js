@@ -8,9 +8,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     const headerSearch = document.getElementById('header-search-input');
     const catFilter = document.getElementById('table-category-filter');
     const statusFilter = document.getElementById('table-status-filter');
+    const featuredFilter = document.getElementById('table-featured-filter');
 
     const statTotalComps = document.getElementById('stat-total-comps');
     const statPublished = document.getElementById('stat-published-comps');
+    const statFeatured = document.getElementById('stat-featured-comps');
     const statTotalCats = document.getElementById('stat-total-cats');
 
     async function loadData() {
@@ -28,6 +30,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const s = dashRes.data.stats;
                 if (statTotalComps) statTotalComps.textContent = s.totalComponents;
                 if (statPublished) statPublished.textContent = s.published;
+                if (statFeatured) statFeatured.textContent = s.featured || 0;
                 if (statTotalCats) statTotalCats.textContent = s.totalCategories;
             }
 
@@ -40,7 +43,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         } catch (err) {
             console.error('Failed to load admin components:', err);
             if (tableBody) {
-                tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--admin-error);">Error loading components: ${err.message}. Ensure backend is running.</td></tr>`;
+                tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:32px; color:var(--admin-error);">Error loading components: ${err.message}. Ensure backend is running.</td></tr>`;
             }
         }
     }
@@ -48,6 +51,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function updateStats() {
         if (statTotalComps) statTotalComps.textContent = allComponents.length;
         if (statPublished) statPublished.textContent = allComponents.filter(c => c.status === 'published').length;
+        if (statFeatured) statFeatured.textContent = allComponents.filter(c => Boolean(c.is_featured)).length;
     }
 
     function renderTable() {
@@ -57,6 +61,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const query = (searchInput?.value || headerSearch?.value || '').toLowerCase().trim();
         const selectedCat = catFilter?.value || '';
         const selectedStatus = statusFilter?.value || '';
+        const selectedFeatured = featuredFilter?.value || '';
 
         if (query) {
             filtered = filtered.filter(c =>
@@ -74,10 +79,16 @@ document.addEventListener('DOMContentLoaded', async () => {
             filtered = filtered.filter(c => c.status === selectedStatus);
         }
 
+        if (selectedFeatured === 'true') {
+            filtered = filtered.filter(c => Boolean(c.is_featured));
+        } else if (selectedFeatured === 'false') {
+            filtered = filtered.filter(c => !c.is_featured);
+        }
+
         if (filtered.length === 0) {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="5" style="text-align: center; padding: 48px; color: var(--admin-text-muted);">
+                    <td colspan="6" style="text-align: center; padding: 48px; color: var(--admin-text-muted);">
                         <span class="material-symbols-outlined" style="font-size: 36px; color: rgba(27, 28, 26, 0.35); margin-bottom: 8px; display: block;">category</span>
                         No components found matching the criteria.
                     </td>
@@ -95,6 +106,18 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ? `<span class="badge-published">Published</span>`
                 : `<span class="badge-draft">Draft</span>`;
 
+            const isFeatured = Boolean(comp.is_featured);
+            const featuredBtn = `
+                <button
+                    class="btn-feature-toggle ${isFeatured ? 'active' : ''}"
+                    data-id="${comp.id}"
+                    title="${isFeatured ? 'Remove from Home Community Favorites' : 'Show in Home Community Favorites'}"
+                >
+                    <span class="material-symbols-outlined" style="font-size: 14px;">${isFeatured ? 'star' : 'star_outline'}</span>
+                    ${isFeatured ? 'Featured' : 'Feature'}
+                </button>
+            `;
+
             const tagsHtml = (comp.tags && Array.isArray(comp.tags) && comp.tags.length > 0)
                 ? comp.tags.slice(0, 2).map(t => `<span class="table-tag">${t}</span>`).join('')
                 : '<span class="text-muted">-</span>';
@@ -111,6 +134,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </span>
                 </td>
                 <td>${statusBadge}</td>
+                <td>${featuredBtn}</td>
                 <td>${tagsHtml}</td>
                 <td>
                     <div class="action-links" style="justify-content: flex-end;">
@@ -128,6 +152,26 @@ document.addEventListener('DOMContentLoaded', async () => {
             `;
 
             tableBody.appendChild(tr);
+        });
+
+        tableBody.querySelectorAll('.btn-feature-toggle').forEach(btn => {
+            btn.addEventListener('click', async () => {
+                const id = btn.getAttribute('data-id');
+                const comp = allComponents.find(c => String(c.id) === String(id));
+                if (!comp) return;
+
+                const nextState = !Boolean(comp.is_featured);
+                btn.disabled = true;
+                try {
+                    await UISNIP_ADMIN_API.updateAdminComponent(id, { is_featured: nextState });
+                    comp.is_featured = nextState;
+                    renderTable();
+                    updateStats();
+                } catch (err) {
+                    alert(`Failed to update featured status: ${err.message}`);
+                    btn.disabled = false;
+                }
+            });
         });
 
         tableBody.querySelectorAll('.btn-delete-comp').forEach(btn => {
@@ -155,6 +199,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
     if (catFilter) catFilter.addEventListener('change', renderTable);
     if (statusFilter) statusFilter.addEventListener('change', renderTable);
+    if (featuredFilter) featuredFilter.addEventListener('change', renderTable);
 
     loadData();
 });

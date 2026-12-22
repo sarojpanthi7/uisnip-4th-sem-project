@@ -9,6 +9,20 @@ async function initDatabase() {
   const schemaPath = path.join(__dirname, '../../database/schema.sql');
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
   await query(schemaSql);
+
+  // Safe migration for existing databases adding is_featured
+  const colCheck = await query(
+    `SELECT column_name FROM information_schema.columns
+     WHERE table_name = 'components' AND column_name = 'is_featured'`
+  );
+  if (colCheck.rows.length === 0) {
+    await query('ALTER TABLE components ADD COLUMN is_featured BOOLEAN DEFAULT FALSE');
+    await query(
+      `UPDATE components SET is_featured = TRUE
+       WHERE slug IN ('primary-button', 'modern-glass-card', 'frosted-floating-dock', 'minimal-stepper')`
+    );
+    console.log('✓ Migrated is_featured column and featured starter components.');
+  }
   console.log('✓ Schema applied successfully.');
 
   // 2. Check and Seed Categories
@@ -396,10 +410,11 @@ async function initDatabase() {
       }
     ];
 
+    const featuredSlugs = new Set(['primary-button', 'modern-glass-card', 'frosted-floating-dock', 'minimal-stepper']);
     for (const comp of components) {
       await query(
-        `INSERT INTO components (name, slug, category_id, description, status, tags, variables, html_code, css_code)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+        `INSERT INTO components (name, slug, category_id, description, status, tags, variables, is_featured, html_code, css_code)
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
         [
           comp.name,
           comp.slug,
@@ -408,6 +423,7 @@ async function initDatabase() {
           comp.status,
           comp.tags,
           JSON.stringify(comp.variables),
+          featuredSlugs.has(comp.slug),
           comp.html_code,
           comp.css_code
         ]

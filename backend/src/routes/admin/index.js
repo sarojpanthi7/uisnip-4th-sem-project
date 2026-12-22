@@ -82,9 +82,10 @@ router.get('/dashboard', async (req, res, next) => {
     const totalCats = await query('SELECT COUNT(*)::int as count FROM categories');
     const published = await query("SELECT COUNT(*)::int as count FROM components WHERE status = 'published'");
     const drafts = await query("SELECT COUNT(*)::int as count FROM components WHERE status = 'draft'");
+    const featured = await query('SELECT COUNT(*)::int as count FROM components WHERE is_featured = TRUE');
     
     const recent = await query(`
-      SELECT c.id, c.name, c.slug, c.status, c.created_at, cat.name as category_name
+      SELECT c.id, c.name, c.slug, c.status, c.is_featured, c.created_at, cat.name as category_name
       FROM components c
       LEFT JOIN categories cat ON c.category_id = cat.id
       ORDER BY c.created_at DESC
@@ -98,7 +99,8 @@ router.get('/dashboard', async (req, res, next) => {
           totalComponents: totalComps.rows[0].count,
           totalCategories: totalCats.rows[0].count,
           published: published.rows[0].count,
-          drafts: drafts.rows[0].count
+          drafts: drafts.rows[0].count,
+          featured: featured.rows[0].count
         },
         recentComponents: recent.rows
       }
@@ -198,7 +200,7 @@ router.delete('/categories/:id', async (req, res, next) => {
 // List all components
 router.get('/components', async (req, res, next) => {
   try {
-    const { category, search, status } = req.query;
+    const { category, search, status, featured } = req.query;
     let sql = `
       SELECT 
         c.*, 
@@ -209,6 +211,12 @@ router.get('/components', async (req, res, next) => {
       WHERE 1=1
     `;
     const params = [];
+
+    if (featured === 'true') {
+      sql += ` AND c.is_featured = TRUE`;
+    } else if (featured === 'false') {
+      sql += ` AND c.is_featured = FALSE`;
+    }
 
     if (category) {
       params.push(category);
@@ -273,7 +281,8 @@ router.post('/components', async (req, res, next) => {
       tags,
       variables,
       status,
-      preview_bg
+      preview_bg,
+      is_featured
     } = req.body;
 
     if (!name || !html_code) {
@@ -303,9 +312,9 @@ router.post('/components', async (req, res, next) => {
     const result = await query(
       `INSERT INTO components (
         name, slug, category_id, description, html_code, css_code, js_code, 
-        tags, variables, status, preview_bg
+        tags, variables, status, preview_bg, is_featured
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)
       RETURNING *`,
       [
         name.trim(),
@@ -318,7 +327,8 @@ router.post('/components', async (req, res, next) => {
         tagsArray,
         JSON.stringify(varsObj),
         status || 'published',
-        preview_bg || 'default'
+        preview_bg || 'default',
+        Boolean(is_featured)
       ]
     );
 
@@ -346,7 +356,8 @@ router.put('/components/:id', async (req, res, next) => {
       tags,
       variables,
       status,
-      preview_bg
+      preview_bg,
+      is_featured
     } = req.body;
 
     const tagsArray = tags !== undefined
@@ -370,8 +381,9 @@ router.put('/components/:id', async (req, res, next) => {
          variables = COALESCE($8, variables),
          status = COALESCE($9, status),
          preview_bg = COALESCE($10, preview_bg),
+         is_featured = COALESCE($11, is_featured),
          updated_at = NOW()
-       WHERE id = $11
+       WHERE id = $12
        RETURNING *`,
       [
         name ? name.trim() : null,
@@ -384,6 +396,7 @@ router.put('/components/:id', async (req, res, next) => {
         varsObj,
         status || null,
         preview_bg || null,
+        is_featured !== undefined ? Boolean(is_featured) : null,
         id
       ]
     );

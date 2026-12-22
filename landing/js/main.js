@@ -1,8 +1,8 @@
 // UISNIP Landing Page Main Script
 document.addEventListener('DOMContentLoaded', () => {
-    // Smooth scroll for anchor links
+    // 1. Smooth scroll for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function(e) {
+        anchor.addEventListener('click', function (e) {
             const targetId = this.getAttribute('href');
             if (targetId && targetId !== '#') {
                 const target = document.querySelector(targetId);
@@ -13,5 +13,107 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     });
-});
 
+    // 2. Hero search bar navigation
+    const heroSearchInput = document.getElementById('hero-search-input');
+    const heroSearchBtn = document.getElementById('hero-search-btn');
+
+    function handleHeroSearch() {
+        const q = heroSearchInput ? heroSearchInput.value.trim() : '';
+        window.location.href = q
+            ? `components.html?search=${encodeURIComponent(q)}`
+            : 'components.html';
+    }
+
+    if (heroSearchBtn) {
+        heroSearchBtn.addEventListener('click', handleHeroSearch);
+    }
+    if (heroSearchInput) {
+        heroSearchInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                handleHeroSearch();
+            }
+        });
+    }
+
+    // 3. Load Community Favorites dynamically from PostgreSQL API
+    const favoritesGrid = document.getElementById('community-favorites-grid');
+    const favoritesStyles = document.getElementById('favorites-injected-styles');
+
+    function escapeText(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+    }
+
+    async function loadCommunityFavorites() {
+        if (!favoritesGrid || !window.UISNIP_API) return;
+
+        try {
+            const res = await window.UISNIP_API.getComponents({ featured: 'true' });
+            const items = res.data || [];
+
+            if (items.length === 0) {
+                favoritesGrid.innerHTML = `
+                    <div class="component-card" style="text-align: center; padding: 48px 24px;">
+                        <h4 class="component-title">No Community Favorites Selected</h4>
+                        <p class="component-desc">Feature components from the Admin Panel or browse all available snippets in the catalog.</p>
+                        <a href="components.html" class="btn-secondary favorite-card-link">EXPLORE CATALOG</a>
+                    </div>
+                `;
+                return;
+            }
+
+            if (favoritesStyles) {
+                favoritesStyles.textContent = items
+                    .map(comp => comp.css_code ? `/* ${comp.name} */\n${comp.css_code}` : '')
+                    .join('\n\n');
+            }
+
+            favoritesGrid.innerHTML = items.map((comp, idx) => {
+                const variantClass = `component-card-${(idx % 4) + 1}`;
+                const detailUrl = `component.html?slug=${encodeURIComponent(comp.slug)}`;
+                const categoryName = escapeText(comp.category_name || 'Component');
+                const compName = escapeText(comp.name);
+                const compDesc = escapeText(comp.description || 'Modular HTML and CSS snippet ready for your project.');
+                const likes = Number(comp.likes) || 0;
+
+                return `
+                    <div class="component-card ${variantClass}">
+                        <a href="${detailUrl}" class="favorite-preview-box" aria-label="Preview ${compName}">
+                            <div style="pointer-events: none; transform: scale(0.95); display: flex; align-items: center; justify-content: center; width: 100%;">
+                                ${comp.html_code || ''}
+                            </div>
+                        </a>
+                        <div class="favorite-card-meta">
+                            <span class="favorite-cat-pill">${categoryName}</span>
+                            <span class="favorite-likes">
+                                <span class="material-symbols-outlined" style="font-size: 14px; color: var(--color-tertiary);">favorite</span>
+                                ${likes}
+                            </span>
+                        </div>
+                        <a href="${detailUrl}">
+                            <h4 class="component-title">${compName}</h4>
+                        </a>
+                        <p class="component-desc">${compDesc}</p>
+                        <a href="${detailUrl}" class="btn-secondary favorite-card-link">GET SNIPPET</a>
+                    </div>
+                `;
+            }).join('');
+        } catch (err) {
+            console.error('Failed to load community favorites:', err);
+            favoritesGrid.innerHTML = `
+                <div class="component-card" style="text-align: center; padding: 48px 24px;">
+                    <h4 class="component-title">Unable to Load Favorites</h4>
+                    <p class="component-desc">Ensure the UISNIP backend server is running, or browse the component library directly.</p>
+                    <a href="components.html" class="btn-secondary favorite-card-link">BROWSE COMPONENTS</a>
+                </div>
+            `;
+        }
+    }
+
+    loadCommunityFavorites();
+});
