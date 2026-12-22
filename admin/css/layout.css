@@ -135,11 +135,14 @@ body.admin-body {
 
 .admin-search input {
     width: 100%;
+    box-sizing: border-box;
     background-color: var(--admin-surface-dark);
     border: 1px solid var(--admin-border);
     border-radius: 12px;
     padding: 8px 48px 8px 40px;
     font-size: 14px;
+    font-family: inherit;
+    color: var(--admin-charcoal);
     outline: none;
     transition: all 0.2s;
 }

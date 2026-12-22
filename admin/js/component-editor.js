@@ -46,20 +46,131 @@ document.addEventListener('DOMContentLoaded', async () => {
         setTimeout(() => toast.classList.remove('show'), 2500);
     }
 
+    // --- CSS & HTML Sync Helpers ---
+    function normalizeHex(hex) {
+        if (!hex) return '#1b1c1a';
+        const h = hex.trim();
+        if (/^#[0-9a-fA-F]{3}$/.test(h)) {
+            return `#${h[1]}${h[1]}${h[2]}${h[2]}${h[3]}${h[3]}`.toLowerCase();
+        }
+        return /^#[0-9a-fA-F]{6}$/.test(h) ? h.toLowerCase() : '#1b1c1a';
+    }
+
+    // Update a CSS property inside the first rule block { ... } of cssTextarea
+    function updateFirstCssRule(updates) {
+        const css = cssTextarea.value;
+        const ruleRegex = /([^{}]+\{)([\s\S]*?)(\})/;
+        const match = css.match(ruleRegex);
+        if (!match) return;
+
+        let body = match[2];
+
+        Object.entries(updates).forEach(([prop, value]) => {
+            const propNames = prop === 'background-color'
+                ? '(?:background-color|background)'
+                : prop.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+            const declRegex = new RegExp(`(^|\\n|;)([ \\t]*)(${propNames})(\\s*:\\s*)([^;\\n]+)(;)`, 'i');
+
+            if (declRegex.test(body)) {
+                body = body.replace(declRegex, (m, prefix, indent, matchedProp, colon) => {
+                    const targetProp = prop === 'background-color' ? prop : matchedProp;
+                    return `${prefix}${indent}${targetProp}${colon}${value};`;
+                });
+            } else {
+                const trimmedEnd = body.replace(/\s*$/, '');
+                body = `${trimmedEnd}\n  ${prop}: ${value};\n`;
+            }
+        });
+
+        cssTextarea.value = css.replace(ruleRegex, (m, open, _oldBody, close) => `${open}${body}${close}`);
+    }
+
+    // Parse first rule block in cssTextarea and reflect values in Playground controls
+    function syncCodeToPlayground() {
+        const css = cssTextarea.value;
+        const ruleMatch = css.match(/[^{}]+\{([\s\S]*?)\}/);
+        if (ruleMatch) {
+            const body = ruleMatch[1];
+
+            const radiusMatch = body.match(/border-radius\s*:\s*(\d+)px/i);
+            if (radiusMatch && pgRadius) {
+                const val = parseInt(radiusMatch[1], 10);
+                pgRadius.value = Math.min(Math.max(val, parseInt(pgRadius.min, 10)), parseInt(pgRadius.max, 10));
+                if (pgValRadius) pgValRadius.textContent = `${val}px`;
+            }
+
+            const padTwoMatch = body.match(/padding\s*:\s*(\d+)px\s+(\d+)px/i);
+            const padOneMatch = !padTwoMatch && body.match(/padding\s*:\s*(\d+)px\s*;/i);
+            if (padTwoMatch && pgPadY && pgPadX) {
+                const y = parseInt(padTwoMatch[1], 10);
+                const x = parseInt(padTwoMatch[2], 10);
+                pgPadY.value = Math.min(Math.max(y, parseInt(pgPadY.min, 10)), parseInt(pgPadY.max, 10));
+                pgPadX.value = Math.min(Math.max(x, parseInt(pgPadX.min, 10)), parseInt(pgPadX.max, 10));
+                if (pgValPadY) pgValPadY.textContent = `${y}px`;
+                if (pgValPadX) pgValPadX.textContent = `${x}px`;
+            } else if (padOneMatch && pgPadY && pgPadX) {
+                const p = parseInt(padOneMatch[1], 10);
+                pgPadY.value = Math.min(Math.max(p, parseInt(pgPadY.min, 10)), parseInt(pgPadY.max, 10));
+                pgPadX.value = Math.min(Math.max(p, parseInt(pgPadX.min, 10)), parseInt(pgPadX.max, 10));
+                if (pgValPadY) pgValPadY.textContent = `${p}px`;
+                if (pgValPadX) pgValPadX.textContent = `${p}px`;
+            }
+
+            const bgMatch = body.match(/(?:background-color|background)\s*:\s*([^;\n]+)/i);
+            const colorMatch = body.match(/(?:^|\n|;)\s*color\s*:\s*(#[0-9a-fA-F]{3,6})/i);
+            const borderMatch = body.match(/(?:^|\n|;)\s*border\s*:\s*([^;\n]+)/i);
+
+            if (bgMatch && pgVariant) {
+                const bgVal = bgMatch[1].trim().toLowerCase();
+                if (bgVal === 'transparent') {
+                    const borderVal = borderMatch ? borderMatch[1].trim().toLowerCase() : 'none';
+                    pgVariant.value = borderVal === 'none' ? 'Ghost' : 'Outline';
+                    if (colorMatch && pgColor) pgColor.value = normalizeHex(colorMatch[1]);
+                } else {
+                    pgVariant.value = 'Filled';
+                    const hexBg = bgVal.match(/#[0-9a-fA-F]{3,6}/);
+                    if (hexBg && pgColor) pgColor.value = normalizeHex(hexBg[0]);
+                }
+            }
+        }
+
+        // Sync text content from HTML if present
+        if (pgText) {
+            const html = htmlTextarea.value;
+            const textMatch =
+                html.match(/<span class="btn-text">([^<]*)<\/span>/) ||
+                html.match(/<h3 class="card-title">([^<]*)<\/h3>/) ||
+                html.match(/<label class="uisnip-input-label">([^<]*)<\/label>/) ||
+                html.match(/<div class="stepper-text">([^<]*)<\/div>/) ||
+                html.trim().match(/^<[a-zA-Z0-9\-]+[^>]*>([^<]+)<\/[a-zA-Z0-9\-]+>$/);
+            if (textMatch) {
+                pgText.value = textMatch[1];
+            }
+        }
+    }
+
+    // Render Live Preview purely from HTML & CSS textareas (no conflicting inline overrides)
+    function renderPreview() {
+        if (!previewCanvas || !injectedStyles) return;
+        injectedStyles.textContent = cssTextarea.value;
+        previewCanvas.innerHTML = htmlTextarea.value;
+    }
+
     // 1. Load Categories
     async function init() {
         try {
             const catRes = await UISNIP_ADMIN_API.getAdminCategories();
             const categories = catRes.data || [];
-            
-            categorySelect.innerHTML = categories.map(c => 
+
+            categorySelect.innerHTML = categories.map(c =>
                 `<option value="${c.id}">${c.name}</option>`
             ).join('');
 
             if (isEditMode) {
                 await loadComponentForEdit(editId);
             } else {
-                updateLivePreview();
+                syncCodeToPlayground();
+                renderPreview();
             }
         } catch (err) {
             console.error('Initialization error:', err);
@@ -83,113 +194,109 @@ document.addEventListener('DOMContentLoaded', async () => {
             htmlTextarea.value = existingComponent.html_code;
             cssTextarea.value = existingComponent.css_code;
 
-            // Update playground defaults if variables exist
-            if (existingComponent.variables && existingComponent.variables.controls) {
-                existingComponent.variables.controls.forEach(ctrl => {
-                    if (ctrl.id === 'text' && pgText) pgText.value = ctrl.default;
-                    if (ctrl.id === 'variant' && pgVariant) pgVariant.value = ctrl.default;
-                    if (ctrl.id === 'bgColor' && pgColor) pgColor.value = ctrl.default;
-                    if (ctrl.id === 'radius' && pgRadius) {
-                        pgRadius.value = ctrl.default;
-                        if (pgValRadius) pgValRadius.textContent = `${ctrl.default}px`;
-                    }
-                    if (ctrl.id === 'padX' && pgPadX) {
-                        pgPadX.value = ctrl.default;
-                        if (pgValPadX) pgValPadX.textContent = `${ctrl.default}px`;
-                    }
-                    if (ctrl.id === 'padY' && pgPadY) {
-                        pgPadY.value = ctrl.default;
-                        if (pgValPadY) pgValPadY.textContent = `${ctrl.default}px`;
-                    }
-                });
-            }
-
-            updateLivePreview();
+            syncCodeToPlayground();
+            renderPreview();
         } catch (err) {
             console.error('Failed to load component for editing:', err);
             alert(`Failed to load component: ${err.message}`);
         }
     }
 
-    // 3. Live Preview & Interaction
-    function updateLivePreview() {
-        if (!previewCanvas || !injectedStyles) return;
+    // 3. Listen to Code Edits -> update Playground & Live Preview
+    htmlTextarea.addEventListener('input', () => {
+        syncCodeToPlayground();
+        renderPreview();
+    });
 
-        // Injected CSS
-        injectedStyles.textContent = cssTextarea.value;
+    cssTextarea.addEventListener('input', () => {
+        syncCodeToPlayground();
+        renderPreview();
+    });
 
-        // Injected HTML
-        let htmlMarkup = htmlTextarea.value;
+    // 4. Listen to Playground Controls -> update HTML/CSS Code & Live Preview
+    if (pgText) {
+        pgText.addEventListener('input', (e) => {
+            const customText = e.target.value;
+            let htmlMarkup = htmlTextarea.value;
+            let updated = false;
 
-        // Content replacement if text variable is adjusted
-        const customText = pgText ? pgText.value : '';
-        if (customText) {
-            htmlMarkup = htmlMarkup.replace(/(<span class="btn-text">)([^<]*)(<\/span>)/g, `$1${customText}$3`);
-            htmlMarkup = htmlMarkup.replace(/(<h3 class="card-title">)([^<]*)(<\/h3>)/g, `$1${customText}$3`);
-            htmlMarkup = htmlMarkup.replace(/(<label class="uisnip-input-label">)([^<]*)(<\/label>)/g, `$1${customText}$3`);
-            htmlMarkup = htmlMarkup.replace(/(<div class="stepper-text">)([^<]*)(<\/div>)/g, `$1${customText}$3`);
-        }
+            const patterns = [
+                /(<span class="btn-text">)([^<]*)(<\/span>)/g,
+                /(<h3 class="card-title">)([^<]*)(<\/h3>)/g,
+                /(<label class="uisnip-input-label">)([^<]*)(<\/label>)/g,
+                /(<div class="stepper-text">)([^<]*)(<\/div>)/g
+            ];
 
-        previewCanvas.innerHTML = htmlMarkup;
+            patterns.forEach(pat => {
+                if (pat.test(htmlMarkup)) {
+                    htmlMarkup = htmlMarkup.replace(pat, (m, open, _oldText, close) => `${open}${customText}${close}`);
+                    updated = true;
+                }
+            });
 
-        // Apply interactive playground styles to the first element
-        const targetEl = previewCanvas.firstElementChild;
-        if (targetEl) {
-            const radius = pgRadius ? pgRadius.value : 8;
-            const padX = pgPadX ? pgPadX.value : 32;
-            const padY = pgPadY ? pgPadY.value : 12;
-            const variant = pgVariant ? pgVariant.value : 'Filled';
-            const color = pgColor ? pgColor.value : '#1b1c1a';
-
-            targetEl.style.borderRadius = `${radius}px`;
-            targetEl.style.padding = `${padY}px ${padX}px`;
-
-            if (variant === 'Filled') {
-                targetEl.style.backgroundColor = color;
-                targetEl.style.borderColor = 'transparent';
-                targetEl.style.color = (color === '#fff' || color === '#ffffff') ? '#111827' : '#ffffff';
-            } else if (variant === 'Outline') {
-                targetEl.style.backgroundColor = 'transparent';
-                targetEl.style.borderColor = color;
-                targetEl.style.borderWidth = '2px';
-                targetEl.style.borderStyle = 'solid';
-                targetEl.style.color = color;
-            } else if (variant === 'Ghost') {
-                targetEl.style.backgroundColor = 'transparent';
-                targetEl.style.border = 'none';
-                targetEl.style.color = color;
+            if (!updated && /^(\s*<[a-zA-Z0-9\-]+[^>]*>)([^<]*)(<\/[a-zA-Z0-9\-]+>\s*)$/.test(htmlMarkup)) {
+                htmlMarkup = htmlMarkup.replace(
+                    /^(\s*<[a-zA-Z0-9\-]+[^>]*>)([^<]*)(<\/[a-zA-Z0-9\-]+>\s*)$/,
+                    (m, open, _oldText, close) => `${open}${customText}${close}`
+                );
             }
-        }
+
+            htmlTextarea.value = htmlMarkup;
+            renderPreview();
+        });
     }
 
-    // Listen to code edits
-    htmlTextarea.addEventListener('input', updateLivePreview);
-    cssTextarea.addEventListener('input', updateLivePreview);
+    function applyAppearanceToCss() {
+        const variant = pgVariant ? pgVariant.value : 'Filled';
+        const color = normalizeHex(pgColor ? pgColor.value : '#1b1c1a');
 
-    // Listen to playground adjustments
-    if (pgText) pgText.addEventListener('input', updateLivePreview);
-    if (pgVariant) pgVariant.addEventListener('change', updateLivePreview);
-    if (pgColor) pgColor.addEventListener('input', updateLivePreview);
+        if (variant === 'Outline') {
+            updateFirstCssRule({
+                'background-color': 'transparent',
+                'color': color,
+                'border': `2px solid ${color}`
+            });
+        } else if (variant === 'Ghost') {
+            updateFirstCssRule({
+                'background-color': 'transparent',
+                'color': color,
+                'border': 'none'
+            });
+        } else {
+            const textColor = color === '#ffffff' ? '#1b1c1a' : '#ffffff';
+            updateFirstCssRule({
+                'background-color': color,
+                'color': textColor,
+                'border': 'none'
+            });
+        }
+        renderPreview();
+    }
+
+    if (pgVariant) pgVariant.addEventListener('change', applyAppearanceToCss);
+    if (pgColor) pgColor.addEventListener('input', applyAppearanceToCss);
+
     if (pgRadius) {
         pgRadius.addEventListener('input', (e) => {
             if (pgValRadius) pgValRadius.textContent = `${e.target.value}px`;
-            updateLivePreview();
-        });
-    }
-    if (pgPadX) {
-        pgPadX.addEventListener('input', (e) => {
-            if (pgValPadX) pgValPadX.textContent = `${e.target.value}px`;
-            updateLivePreview();
-        });
-    }
-    if (pgPadY) {
-        pgPadY.addEventListener('input', (e) => {
-            if (pgValPadY) pgValPadY.textContent = `${e.target.value}px`;
-            updateLivePreview();
+            updateFirstCssRule({ 'border-radius': `${e.target.value}px` });
+            renderPreview();
         });
     }
 
-    // 4. Save & Publish Handling
+    function applyPaddingToCss() {
+        const padY = pgPadY ? pgPadY.value : 12;
+        const padX = pgPadX ? pgPadX.value : 32;
+        if (pgValPadY) pgValPadY.textContent = `${padY}px`;
+        if (pgValPadX) pgValPadX.textContent = `${padX}px`;
+        updateFirstCssRule({ 'padding': `${padY}px ${padX}px` });
+        renderPreview();
+    }
+
+    if (pgPadX) pgPadX.addEventListener('input', applyPaddingToCss);
+    if (pgPadY) pgPadY.addEventListener('input', applyPaddingToCss);
+
+    // 5. Save & Publish Handling
     async function saveComponent(targetStatus) {
         const name = nameInput.value.trim();
         const categoryId = parseInt(categorySelect.value, 10);
@@ -212,7 +319,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         const rawTags = tagsInput.value.trim();
         const tags = rawTags ? rawTags.split(',').map(t => t.trim()) : ['Pure HTML & CSS'];
 
-        // Build variables controls schema
         const variables = {
             controls: [
                 { id: 'text', type: 'text', label: 'Content Text', default: pgText ? pgText.value : 'Get Started' },
@@ -236,7 +342,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             status: targetStatus
         };
 
-        // Disable buttons while saving
         [btnPublish, btnDraft, btnBottomPublish, btnBottomDraft].forEach(b => { if (b) b.disabled = true; });
 
         try {
@@ -258,13 +363,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // Attach listeners
     if (btnPublish) btnPublish.addEventListener('click', () => saveComponent('published'));
     if (btnBottomPublish) btnBottomPublish.addEventListener('click', () => saveComponent('published'));
     if (btnDraft) btnDraft.addEventListener('click', () => saveComponent('draft'));
     if (btnBottomDraft) btnBottomDraft.addEventListener('click', () => saveComponent('draft'));
 
-    // Start
     init();
 });
-

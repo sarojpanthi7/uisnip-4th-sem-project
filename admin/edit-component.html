@@ -20,52 +20,53 @@
     <style>
         .code-editor-box {
             border: 1px solid var(--admin-border);
-            border-radius: 12px;
+            border-radius: 14px;
             overflow: hidden;
-            background: white;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+            background: #ffffff;
+            box-sizing: border-box;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
         }
         .code-editor-header {
-            padding: 10px 16px;
-            background: #f9fafb;
+            padding: 12px 18px;
+            background: var(--admin-surface);
             border-bottom: 1px solid var(--admin-border);
             font-size: 13px;
             font-weight: 600;
-            color: #374151;
+            color: var(--admin-charcoal);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         .code-editor-textarea {
             width: 100%;
-            min-height: 180px;
+            min-height: 190px;
             border: none;
-            padding: 14px 16px;
+            padding: 16px 18px;
             font-family: 'Fira Code', Consolas, Monaco, monospace;
             font-size: 13px;
-            line-height: 1.5;
-            color: #1f2937;
+            line-height: 1.6;
+            color: var(--admin-charcoal);
             background: #ffffff;
             outline: none;
             resize: vertical;
             box-sizing: border-box;
         }
         .code-editor-textarea:focus {
-            background: #fcfcfc;
+            background: #fefefe;
         }
         .preview-canvas-box {
             min-height: 200px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: #fafaf9;
-            background-image: radial-gradient(rgba(0,0,0,0.06) 1px, transparent 1px);
+            background: var(--admin-surface);
+            background-image: radial-gradient(rgba(27, 28, 26, 0.08) 1px, transparent 1px);
             background-size: 14px 14px;
             border-radius: 12px;
             padding: 24px;
-            margin-bottom: 20px;
             border: 1px solid var(--admin-border);
             overflow: auto;
+            box-sizing: border-box;
         }
         .toast-notify {
             position: fixed;
@@ -197,7 +198,7 @@
                             Component Information
                         </div>
                         <div class="form-grid">
-                            <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div class="form-col">
                                 <div class="form-group">
                                     <label class="form-label">Component Name *</label>
                                     <input type="text" id="comp-name" class="form-input" placeholder="e.g. Modern Primary Button" required>
@@ -208,9 +209,9 @@
                                     <div class="form-hint">Shown as filterable badges on the component</div>
                                 </div>
                             </div>
-                            <div style="display: flex; flex-direction: column; gap: 16px;">
+                            <div class="form-col">
                                 <div class="form-group">
-                                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                                    <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px;">
                                         <label class="form-label">Category *</label>
                                         <a href="categories.html" style="font-size: 12px; color: var(--admin-charcoal); text-decoration: underline; font-weight: 600;">+ Manage Categories</a>
                                     </div>
@@ -267,11 +268,11 @@
         <!-- Right Sidebar (Live Preview & Config) -->
         <aside class="admin-right-sidebar">
             <div class="config-header">
-                <h3 style="margin: 0; font-size: 15px; font-weight: 600; color: #111827;">Live Preview</h3>
-                <p style="margin: 2px 0 0 0; font-size: 12px; color: #6b7280;">Interactive real-time preview</p>
+                <h3>Live Preview</h3>
+                <p style="margin: 2px 0 0 0; font-size: 12px; color: var(--admin-text-muted);">Interactive real-time preview</p>
             </div>
             
-            <div class="config-body" style="padding: 16px; overflow-y: auto;">
+            <div class="config-body">
                 <div class="preview-canvas-box" id="admin-preview-canvas">
                     <!-- Live element rendered here -->
                 </div>
@@ -284,7 +285,7 @@
                     <h4>Content Variable</h4>
                     <div class="config-row">
                         <div class="config-label">Text Content</div>
-                        <input type="text" id="pg-var-text" class="form-input" style="width: 130px;" value="Get Started">
+                        <input type="text" id="pg-var-text" class="form-input" style="width: 140px;" value="Get Started">
                     </div>
                 </div>
 
@@ -292,7 +293,7 @@
                     <h4>Appearance</h4>
                     <div class="config-row">
                         <div class="config-label">Variant</div>
-                        <select id="pg-var-variant" class="form-select" style="width: 130px; padding: 4px 8px;">
+                        <select id="pg-var-variant" class="form-select" style="width: 140px;">
                             <option value="Filled">Filled</option>
                             <option value="Outline">Outline</option>
                             <option value="Ghost">Ghost</option>
@@ -300,7 +301,7 @@
                     </div>
                     <div class="config-row">
                         <div class="config-label">Theme Color</div>
-                        <input type="color" id="pg-var-color" value="#1b1c1a" style="border: none; width: 36px; height: 32px; cursor: pointer; border-radius: 6px; background: none;">
+                        <input type="color" id="pg-var-color" value="#1b1c1a" style="border: 1px solid var(--admin-border); width: 38px; height: 32px; cursor: pointer; border-radius: 8px; padding: 2px; background: #ffffff;">
                     </div>
                 </div>
 
@@ -308,23 +309,23 @@
                     <h4>Spacing &amp; Radius</h4>
                     <div class="config-row">
                         <div class="config-label">Border Radius</div>
-                        <div style="display: flex; align-items: center; gap: 8px; width: 130px;">
+                        <div style="display: flex; align-items: center; gap: 8px; width: 140px;">
                             <input type="range" id="pg-var-radius" min="0" max="32" value="8" style="width: 100%;">
-                            <span id="pg-val-radius" style="font-size: 11px; font-family: monospace; background: #f9fafb; border: 1px solid #e5e7eb; padding: 2px 4px; border-radius: 4px;">8px</span>
+                            <span id="pg-val-radius" style="font-size: 11px; font-family: monospace; background: var(--admin-surface); border: 1px solid var(--admin-border); padding: 2px 6px; border-radius: 6px; min-width: 34px; text-align: center;">8px</span>
                         </div>
                     </div>
                     <div class="config-row">
                         <div class="config-label">Padding X</div>
-                        <div style="display: flex; align-items: center; gap: 8px; width: 130px;">
+                        <div style="display: flex; align-items: center; gap: 8px; width: 140px;">
                             <input type="range" id="pg-var-padx" min="4" max="64" value="32" style="width: 100%;">
-                            <span id="pg-val-padx" style="font-size: 11px; font-family: monospace; background: #f9fafb; border: 1px solid #e5e7eb; padding: 2px 4px; border-radius: 4px;">32px</span>
+                            <span id="pg-val-padx" style="font-size: 11px; font-family: monospace; background: var(--admin-surface); border: 1px solid var(--admin-border); padding: 2px 6px; border-radius: 6px; min-width: 34px; text-align: center;">32px</span>
                         </div>
                     </div>
                     <div class="config-row">
                         <div class="config-label">Padding Y</div>
-                        <div style="display: flex; align-items: center; gap: 8px; width: 130px;">
+                        <div style="display: flex; align-items: center; gap: 8px; width: 140px;">
                             <input type="range" id="pg-var-pady" min="2" max="32" value="12" style="width: 100%;">
-                            <span id="pg-val-pady" style="font-size: 11px; font-family: monospace; background: #f9fafb; border: 1px solid #e5e7eb; padding: 2px 4px; border-radius: 4px;">12px</span>
+                            <span id="pg-val-pady" style="font-size: 11px; font-family: monospace; background: var(--admin-surface); border: 1px solid var(--admin-border); padding: 2px 6px; border-radius: 6px; min-width: 34px; text-align: center;">12px</span>
                         </div>
                     </div>
                 </div>
