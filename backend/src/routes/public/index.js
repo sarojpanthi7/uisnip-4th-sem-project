@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const { query } = require('../../config/database');
-const { generateSlug } = require('../../utils/slug');
 
 // 1. Get all categories with published component count
 router.get('/categories', async (req, res, next) => {
@@ -129,69 +128,7 @@ router.get('/components/:idOrSlug', async (req, res, next) => {
   }
 });
 
-// 4. User Upload / Submit component from Frontend
-router.post('/components', async (req, res, next) => {
-  try {
-    const { name, category_id, description, html_code, css_code, tags, variables } = req.body;
-
-    if (!name || !html_code) {
-      return res.status(400).json({
-        success: false,
-        error: { message: 'Component name and HTML code are required.' }
-      });
-    }
-
-    let baseSlug = generateSlug(name);
-    let uniqueSlug = baseSlug;
-    let count = 1;
-    while (true) {
-      const existing = await query('SELECT id FROM components WHERE slug = $1', [uniqueSlug]);
-      if (existing.rows.length === 0) break;
-      uniqueSlug = `${baseSlug}-${count++}`;
-    }
-
-    const tagsArray = Array.isArray(tags)
-      ? tags
-      : (typeof tags === 'string' && tags ? tags.split(',').map(t => t.trim()) : ['Pure HTML & CSS', 'Community']);
-
-    const varsObj = typeof variables === 'object' && variables !== null
-      ? variables
-      : {
-          controls: [
-            { id: 'text', type: 'text', label: 'Text Content', default: 'Preview' },
-            { id: 'radius', type: 'slider', label: 'Border Radius', min: 0, max: 24, unit: 'px', default: 8 },
-            { id: 'bgColor', type: 'color', label: 'Background Color', options: ['#1b1c1a', '#7c3aed', '#059669', '#2563eb', '#dc2626'], default: '#1b1c1a' }
-          ]
-        };
-
-    const insertSql = `
-      INSERT INTO components (name, slug, category_id, description, html_code, css_code, tags, variables, status)
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'published')
-      RETURNING *
-    `;
-
-    const result = await query(insertSql, [
-      name.trim(),
-      uniqueSlug,
-      category_id || 1,
-      description || '',
-      html_code,
-      css_code || '',
-      tagsArray,
-      JSON.stringify(varsObj)
-    ]);
-
-    res.status(201).json({
-      success: true,
-      message: 'Component uploaded successfully!',
-      data: result.rows[0]
-    });
-  } catch (err) {
-    next(err);
-  }
-});
-
-// 5. Like component
+// 4. Like component
 router.post('/components/:id/like', async (req, res, next) => {
   try {
     const { id } = req.params;

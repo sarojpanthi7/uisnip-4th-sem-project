@@ -1,7 +1,46 @@
+const crypto = require('crypto');
 const express = require('express');
 const router = express.Router();
+const config = require('../../config/env');
 const { query } = require('../../config/database');
 const { generateSlug } = require('../../utils/slug');
+
+const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+function signAdminToken(payload) {
+  const data = Buffer.from(JSON.stringify({ ...payload, exp: Date.now() + TOKEN_TTL_MS })).toString('base64url');
+  const sig = crypto.createHmac('sha256', config.adminSecret).update(data).digest('base64url');
+  return `${data}.${sig}`;
+}
+
+function verifyAdminToken(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+  const [data, sig] = token.split('.');
+  const expectedSig = crypto.createHmac('sha256', config.adminSecret).update(data).digest('base64url');
+  if (sig.length !== expectedSig.length) return null;
+  if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expectedSig))) return null;
+  try {
+    const parsed = JSON.parse(Buffer.from(data, 'base64url').toString('utf8'));
+    if (!parsed.exp || Date.now() > parsed.exp) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function requireAdminAuth(req, res, next) {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const decoded = verifyAdminToken(token);
+  if (!decoded) {
+    return res.status(401).json({
+      success: false,
+      error: { message: 'Admin authentication required' }
+    });
+  }
+  req.admin = decoded;
+  next();
+}
 
 // 0. Admin Login
 router.post('/login', async (req, res, next) => {
@@ -17,6 +56,7 @@ router.post('/login', async (req, res, next) => {
     }
 
     const admin = result.rows[0];
+    const token = signAdminToken({ id: admin.id, email: admin.email, role: admin.role });
     res.json({
       success: true,
       data: {
@@ -24,13 +64,16 @@ router.post('/login', async (req, res, next) => {
         username: admin.username,
         email: admin.email,
         role: admin.role,
-        token: 'admin-session-token-' + Date.now()
+        token
       }
     });
   } catch (err) {
     next(err);
   }
 });
+
+// Protect all admin endpoints below
+router.use(requireAdminAuth);
 
 // 1. Dashboard Stats
 router.get('/dashboard', async (req, res, next) => {

@@ -27,7 +27,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             renderCategoryPills();
             renderComponentsGrid();
             injectAllStyles();
-            setupUploadModal();
         } catch (err) {
             console.error('Failed to load components:', err);
             grid.innerHTML = `<div style="padding:40px; text-align:center; color:#ef4444; grid-column:1/-1;">Error loading components: ${err.message}. Ensure backend is running.</div>`;
@@ -100,10 +99,13 @@ document.addEventListener('DOMContentLoaded', async () => {
             sidebarList.appendChild(li);
         });
 
-        // Sidebar Search
+        // Sidebar Search (filters sidebar links and component grid)
         if (sidebarSearch) {
             sidebarSearch.addEventListener('input', (e) => {
                 const val = e.target.value.toLowerCase().trim();
+                searchQuery = val;
+                renderComponentsGrid();
+
                 const allLinks = sidebarList.querySelectorAll('.sidebar-subnav-link');
                 allLinks.forEach(link => {
                     const text = link.textContent.toLowerCase();
@@ -215,95 +217,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             cardLink.appendChild(card);
             grid.appendChild(cardLink);
         });
-    }
-
-    // 6. Setup Upload Modal
-    function setupUploadModal() {
-        const openBtn = document.getElementById('btn-open-upload-modal');
-        const modal = document.getElementById('upload-component-modal');
-        const closeBtn = document.getElementById('btn-close-upload-modal');
-        const cancelBtn = document.getElementById('btn-cancel-upload');
-        const form = document.getElementById('upload-component-form');
-        const catSelect = document.getElementById('new-comp-category');
-
-        if (!modal || !openBtn) return;
-
-        // Populate Categories
-        if (catSelect) {
-            catSelect.innerHTML = allCategories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-        }
-
-        const openModal = () => { modal.style.display = 'flex'; };
-        const closeModal = () => { modal.style.display = 'none'; };
-
-        openBtn.addEventListener('click', openModal);
-        if (closeBtn) closeBtn.addEventListener('click', closeModal);
-        if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeModal();
-        });
-
-        // Submit Form
-        if (form) {
-            form.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const submitBtn = document.getElementById('btn-submit-upload');
-                const origText = submitBtn.innerHTML;
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = `<span class="material-symbols-outlined" style="animation:spin 1s linear infinite;">progress_activity</span> Uploading...`;
-
-                try {
-                    const name = document.getElementById('new-comp-name').value.trim();
-                    const categoryId = parseInt(catSelect.value, 10);
-                    const desc = document.getElementById('new-comp-desc').value.trim();
-                    const htmlCode = document.getElementById('new-comp-html').value;
-                    const cssCode = document.getElementById('new-comp-css').value;
-                    const rawTags = document.getElementById('new-comp-tags').value.trim();
-                    const tags = rawTags ? rawTags.split(',').map(t => t.trim()) : ['Pure HTML & CSS'];
-
-                    const payload = {
-                        name,
-                        category_id: categoryId,
-                        description: desc,
-                        html_code: htmlCode,
-                        css_code: cssCode,
-                        tags,
-                        variables: {
-                            controls: [
-                                { id: 'text', type: 'text', label: 'Text Content', default: 'Preview' },
-                                { id: 'variant', type: 'select', label: 'Variant', options: ['Filled', 'Outline', 'Ghost'], default: 'Filled' },
-                                { id: 'radius', type: 'slider', label: 'Border Radius', min: 0, max: 24, unit: 'px', default: 8 },
-                                { id: 'padX', type: 'slider', label: 'Padding X', min: 8, max: 48, unit: 'px', default: 24 },
-                                { id: 'padY', type: 'slider', label: 'Padding Y', min: 4, max: 24, unit: 'px', default: 12 },
-                                { id: 'bgColor', type: 'color', label: 'Color Accent', options: ['#1b1c1a', '#7c3aed', '#059669', '#2563eb', '#dc2626'], default: '#7c3aed' }
-                            ]
-                        }
-                    };
-
-                    const res = await UISNIP_API.uploadComponent(payload);
-                    closeModal();
-                    form.reset();
-
-                    // Re-fetch and update list
-                    const compsRes = await UISNIP_API.getComponents();
-                    allComponents = compsRes.data || [];
-                    renderCategoryPills();
-                    renderComponentsGrid();
-                    injectAllStyles();
-
-                    // Redirect to the newly created component
-                    if (res && res.data && res.data.slug) {
-                        window.location.href = `component.html?slug=${res.data.slug}`;
-                    }
-                } catch (err) {
-                    console.error('Failed to upload component:', err);
-                    alert(`Upload failed: ${err.message}`);
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = origText;
-                }
-            });
-        }
     }
 
     // Initialize

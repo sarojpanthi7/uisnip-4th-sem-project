@@ -1,102 +1,113 @@
-// UISNIP Admin API Client
+// UISNIP Admin API Client & Session Guard
 const API_BASE_URL = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '3000'))
   ? 'http://localhost:3000'
   : '';
 
+function clearAdminSession() {
+  localStorage.removeItem('isAdminLoggedIn');
+  localStorage.removeItem('adminToken');
+  localStorage.removeItem('adminUser');
+}
+
+function redirectToAdminLogin() {
+  clearAdminSession();
+  window.location.replace('../landing/login.html');
+}
+
+function getAdminToken() {
+  const isLoggedIn = localStorage.getItem('isAdminLoggedIn') === 'true';
+  const token = localStorage.getItem('adminToken');
+  if (!isLoggedIn || !token) {
+    redirectToAdminLogin();
+    return null;
+  }
+  return token;
+}
+
+// Enforce authentication immediately when any admin page loads
+getAdminToken();
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.admin-logout').forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      redirectToAdminLogin();
+    });
+  });
+});
+
+async function adminFetch(path, options = {}) {
+  const token = getAdminToken();
+  if (!token) throw new Error('Admin authentication required');
+
+  const headers = {
+    ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+    ...(options.headers || {}),
+    Authorization: `Bearer ${token}`
+  };
+
+  const res = await fetch(`${API_BASE_URL}${path}`, { ...options, headers });
+  if (res.status === 401) {
+    redirectToAdminLogin();
+    throw new Error('Admin session expired');
+  }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `Request failed (${res.status})`);
+  }
+  return await res.json();
+}
+
 const API = {
-  async adminLogin(email, password) {
-    const res = await fetch(`${API_BASE_URL}/api/admin/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password })
-    });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || 'Invalid credentials');
-    }
-    return await res.json();
+  getAdminDashboard() {
+    return adminFetch('/api/admin/dashboard');
   },
 
-  async getAdminDashboard() {
-    const res = await fetch(`${API_BASE_URL}/api/admin/dashboard`);
-    if (!res.ok) throw new Error('Failed to load dashboard stats');
-    return await res.json();
-  },
-
-  async getAdminComponents(params = {}) {
+  getAdminComponents(params = {}) {
     const query = new URLSearchParams(params).toString();
-    const res = await fetch(`${API_BASE_URL}/api/admin/components${query ? '?' + query : ''}`);
-    if (!res.ok) throw new Error('Failed to load admin components');
-    return await res.json();
+    return adminFetch(`/api/admin/components${query ? '?' + query : ''}`);
   },
 
-  async getAdminComponent(id) {
-    const res = await fetch(`${API_BASE_URL}/api/admin/components/${id}`);
-    if (!res.ok) throw new Error('Failed to load component');
-    return await res.json();
+  getAdminComponent(id) {
+    return adminFetch(`/api/admin/components/${encodeURIComponent(id)}`);
   },
 
-  async createAdminComponent(data) {
-    const res = await fetch(`${API_BASE_URL}/api/admin/components`, {
+  createAdminComponent(data) {
+    return adminFetch('/api/admin/components', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || 'Failed to create component');
-    }
-    return await res.json();
   },
 
-  async updateAdminComponent(id, data) {
-    const res = await fetch(`${API_BASE_URL}/api/admin/components/${id}`, {
+  updateAdminComponent(id, data) {
+    return adminFetch(`/api/admin/components/${encodeURIComponent(id)}`, {
       method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || 'Failed to update component');
-    }
-    return await res.json();
   },
 
-  async deleteAdminComponent(id) {
-    const res = await fetch(`${API_BASE_URL}/api/admin/components/${id}`, {
+  deleteAdminComponent(id) {
+    return adminFetch(`/api/admin/components/${encodeURIComponent(id)}`, {
       method: 'DELETE'
     });
-    if (!res.ok) throw new Error('Failed to delete component');
-    return await res.json();
   },
 
-  async getAdminCategories() {
-    const res = await fetch(`${API_BASE_URL}/api/admin/categories`);
-    if (!res.ok) throw new Error('Failed to load categories');
-    return await res.json();
+  getAdminCategories() {
+    return adminFetch('/api/admin/categories');
   },
 
-  async createAdminCategory(data) {
-    const res = await fetch(`${API_BASE_URL}/api/admin/categories`, {
+  createAdminCategory(data) {
+    return adminFetch('/api/admin/categories', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(data)
     });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error?.message || 'Failed to create category');
-    }
-    return await res.json();
   },
 
-  async deleteAdminCategory(id) {
-    const res = await fetch(`${API_BASE_URL}/api/admin/categories/${id}`, {
+  deleteAdminCategory(id) {
+    return adminFetch(`/api/admin/categories/${encodeURIComponent(id)}`, {
       method: 'DELETE'
     });
-    if (!res.ok) throw new Error('Failed to delete category');
-    return await res.json();
   }
 };
 
 window.UISNIP_ADMIN_API = API;
-

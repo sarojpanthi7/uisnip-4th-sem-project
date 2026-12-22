@@ -74,22 +74,40 @@ document.addEventListener('DOMContentLoaded', async () => {
         showToast('Copied to clipboard!');
     }
 
-    // Syntax highlighting helper
-    function highlightHTML(code) {
-        return code
+    // Syntax highlighting helpers (single-pass tokenizers so tags never nest)
+    function escapeHtml(str) {
+        return str
             .replace(/&/g, '&amp;')
             .replace(/</g, '&lt;')
             .replace(/>/g, '&gt;')
-            .replace(/(&lt;\/?)([a-zA-Z0-9\-]+)/g, '$1<span class="token-tag">$2</span>')
-            .replace(/([a-zA-Z0-9\-]+)=(&quot;|"|')([^"']*)&quot;/g, '<span class="token-attr">$1</span>=<span class="token-val">"$3"</span>')
-            .replace(/([a-zA-Z0-9\-]+)="([^"]*)"/g, '<span class="token-attr">$1</span>=<span class="token-val">"$2"</span>');
+            .replace(/"/g, '&quot;');
+    }
+
+    function highlightHTML(code) {
+        return code.replace(/(<\/?)([a-zA-Z0-9\-]+)([^>]*?)(\/?>)|([^<]+)/g, (match, open, tagName, attrs, close, text) => {
+            if (text !== undefined) {
+                return escapeHtml(text);
+            }
+            const highlightedAttrs = attrs.replace(/([a-zA-Z0-9\-]+)(?:=("[^"]*"|'[^']*'|[^\s"'>]+))?/g, (m, attrName, attrVal) => {
+                if (attrVal !== undefined) {
+                    return `<span class="token-attr">${escapeHtml(attrName)}</span><span class="token-punc">=</span><span class="token-val">${escapeHtml(attrVal)}</span>`;
+                }
+                return `<span class="token-attr">${escapeHtml(attrName)}</span>`;
+            });
+            return `<span class="token-punc">${escapeHtml(open)}</span><span class="token-tag">${escapeHtml(tagName)}</span>${highlightedAttrs}<span class="token-punc">${escapeHtml(close)}</span>`;
+        });
     }
 
     function highlightCSS(code) {
-        return code
-            .replace(/([^{]+){/g, '<span class="token-tag">$1</span>{')
-            .replace(/([a-zA-Z0-9\-]+):/g, '<span class="token-attr">$1</span>:')
-            .replace(/:([^;]+);/g, ':<span class="token-val">$1</span>;');
+        return code.replace(/(\/\*[\s\S]*?\*\/)|([^{}]+?)(\{)|([a-zA-Z0-9\-]+)(\s*:\s*)([^;{}]+)(;)|([{}])/g,
+            (match, comment, selector, openBrace, prop, colon, val, semi, brace) => {
+                if (comment) return `<span class="token-punc">${escapeHtml(comment)}</span>`;
+                if (selector !== undefined) return `<span class="token-tag">${escapeHtml(selector)}</span><span class="token-punc">{</span>`;
+                if (prop !== undefined) return `<span class="token-attr">${escapeHtml(prop)}</span><span class="token-punc">${escapeHtml(colon)}</span><span class="token-val">${escapeHtml(val)}</span><span class="token-punc">;</span>`;
+                if (brace) return `<span class="token-punc">${escapeHtml(brace)}</span>`;
+                return escapeHtml(match);
+            }
+        );
     }
 
     // 1. Fetch Initial Data
@@ -128,7 +146,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             renderSidebar();
             renderComponentDetails();
             setupPlayground();
-            setupVarietyModal();
         } catch (err) {
             console.error('Failed to load component details:', err);
             demoContainer.innerHTML = `<div style="padding:20px; color:#ef4444;">Error loading component: ${err.message}. Please ensure the UISNIP backend is running on port 3000.</div>`;
@@ -252,6 +269,12 @@ document.addEventListener('DOMContentLoaded', async () => {
                     console.error('Like error:', e);
                 }
             };
+        }
+
+        // Share link
+        const btnShare = document.getElementById('btn-share');
+        if (btnShare) {
+            btnShare.onclick = () => copyToClipboard(window.location.href, null);
         }
 
         // Reset button
@@ -518,7 +541,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             codeSnippetCss.innerHTML = highlightCSS(customizedCss);
         }
 
-        // Store active customized code for copying and uploading
+        // Store active customized code for copying
         window._activeCustomHtml = htmlMarkup;
         window._activeCustomCss = customizedCss;
     }
@@ -546,87 +569,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 : (window._activeCustomCss || currentComponent.css_code);
             copyToClipboard(codeToCopy, btnCopyCode);
         });
-    }
-
-    // 7. Setup Upload Custom Variety Modal
-    function setupVarietyModal() {
-        const openModalBtn = document.getElementById('btn-open-upload-modal');
-        const modal = document.getElementById('upload-modal');
-        const closeModalBtn = document.getElementById('btn-close-modal');
-        const cancelModalBtn = document.getElementById('btn-cancel-modal');
-        const form = document.getElementById('upload-variety-form');
-        const catSelect = document.getElementById('variety-category');
-        const nameInput = document.getElementById('variety-name');
-
-        if (!modal || !openModalBtn) return;
-
-        // Populate category dropdown
-        if (catSelect) {
-            catSelect.innerHTML = allCategories.map(c => 
-                `<option value="${c.id}" ${c.id === currentComponent.category_id ? 'selected' : ''}>${c.name}</option>`
-            ).join('');
-        }
-
-        openModalBtn.addEventListener('click', () => {
-            if (nameInput) {
-                const variantSuffix = currentState.variant ? ` (${currentState.variant})` : ' Custom';
-                nameInput.value = `${currentComponent.name}${variantSuffix}`;
-            }
-            modal.style.display = 'flex';
-        });
-
-        const hideModal = () => { modal.style.display = 'none'; };
-        if (closeModalBtn) closeModalBtn.addEventListener('click', hideModal);
-        if (cancelModalBtn) cancelModalBtn.addEventListener('click', hideModal);
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) hideModal();
-        });
-
-        // Form Submit
-        if (form) {
-            form.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                const submitBtn = document.getElementById('btn-submit-variety');
-                const originalBtnText = submitBtn.innerHTML;
-                submitBtn.disabled = true;
-                submitBtn.innerHTML = `<span class="material-symbols-outlined" style="animation:spin 1s linear infinite;">progress_activity</span> Uploading...`;
-
-                try {
-                    const varietyName = nameInput.value.trim();
-                    const categoryId = parseInt(catSelect.value, 10);
-                    const desc = document.getElementById('variety-desc').value.trim() || `Custom variety of ${currentComponent.name}`;
-
-                    const payload = {
-                        name: varietyName,
-                        category_id: categoryId,
-                        description: desc,
-                        html_code: window._activeCustomHtml || currentComponent.html_code,
-                        css_code: window._activeCustomCss || currentComponent.css_code,
-                        tags: [...(currentComponent.tags || ['Pure HTML & CSS']), 'Variety'],
-                        variables: {
-                            controls: currentComponent.variables?.controls || []
-                        }
-                    };
-
-                    const result = await UISNIP_API.uploadComponent(payload);
-                    hideModal();
-                    showToast('Variety uploaded successfully!');
-
-                    // Redirect to the new variety
-                    if (result && result.data && result.data.slug) {
-                        setTimeout(() => {
-                            window.location.href = `component.html?slug=${result.data.slug}`;
-                        }, 1000);
-                    }
-                } catch (err) {
-                    console.error('Failed to upload variety:', err);
-                    alert(`Upload failed: ${err.message}`);
-                } finally {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = originalBtnText;
-                }
-            });
-        }
     }
 
     // Initialize Page

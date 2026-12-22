@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
         togglePasswordBtn.addEventListener('click', () => {
             const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
             passwordInput.setAttribute('type', type);
-            
+
             const icon = togglePasswordBtn.querySelector('.material-symbols-outlined');
             icon.textContent = type === 'password' ? 'visibility_off' : 'visibility';
         });
@@ -18,32 +18,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (loginForm) {
         loginForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
+
             const email = emailInput.value.trim();
             const password = passwordInput.value.trim();
-            
-            try {
-                if (window.UISNIP_API) {
-                    const res = await window.UISNIP_API.adminLogin(email, password);
-                    if (res && res.success) {
-                        errorMsg.style.display = 'none';
-                        localStorage.setItem('isAdminLoggedIn', 'true');
-                        localStorage.setItem('adminUser', JSON.stringify(res.data));
-                        window.location.href = '../admin/components.html';
-                        return;
-                    }
-                }
-            } catch (err) {
-                console.warn('API login check failed, evaluating fallback:', err.message);
-            }
+            errorMsg.style.display = 'none';
 
-            // Fallback check
-            if (email === 'admin@uisnip.com' && password === 'admin123') {
-                errorMsg.style.display = 'none';
-                localStorage.setItem('isAdminLoggedIn', 'true');
-                window.location.href = '../admin/components.html';
-            } else {
-                errorMsg.textContent = 'Invalid email or password';
+            try {
+                const res = await window.UISNIP_API.adminLogin(email, password);
+                if (res && res.success && res.data?.token) {
+                    localStorage.setItem('isAdminLoggedIn', 'true');
+                    localStorage.setItem('adminToken', res.data.token);
+                    localStorage.setItem('adminUser', JSON.stringify(res.data));
+                    window.location.href = '../admin/components.html';
+                    return;
+                }
+                throw new Error('Invalid email or password');
+            } catch (err) {
+                errorMsg.textContent = err.message || 'Invalid email or password';
                 errorMsg.style.display = 'block';
             }
         });

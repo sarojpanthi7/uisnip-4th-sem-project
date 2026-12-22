@@ -14,12 +14,13 @@ Base URL: `http://localhost:3000/api`
     - `search`: Keyword search across name, description, and tags
     - `tag`: Filter by specific tag
 - **`GET /api/public/components/:idOrSlug`**: Retrieve detailed component by ID or slug.
-- **`POST /api/public/components`**: Upload a new component or custom variety from frontend.
 - **`POST /api/public/components/:id/like`**: Increment like count for a component.
 
 ---
 
 ## Admin Endpoints (`/api/admin`)
+
+All endpoints below except `/api/admin/login` require an `Authorization: Bearer <token>` header from login.
 
 ### 1. Authentication & Dashboard
 - **`POST /api/admin/login`**: Authenticate administrator.
