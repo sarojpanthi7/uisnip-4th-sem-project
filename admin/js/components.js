@@ -24,7 +24,6 @@ document.addEventListener('DOMContentLoaded', async () => {
             allComponents = compsRes.data || [];
             allCategories = catsRes.data || [];
 
-            // Update stats
             if (dashRes && dashRes.data && dashRes.data.stats) {
                 const s = dashRes.data.stats;
                 if (statTotalComps) statTotalComps.textContent = s.totalComponents;
@@ -32,7 +31,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                 if (statTotalCats) statTotalCats.textContent = s.totalCategories;
             }
 
-            // Populate category filter dropdown
             if (catFilter) {
                 catFilter.innerHTML = '<option value="">All Categories</option>' +
                     allCategories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
@@ -42,9 +40,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         } catch (err) {
             console.error('Failed to load admin components:', err);
             if (tableBody) {
-                tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:32px; color:#ef4444;">Error loading components: ${err.message}. Ensure backend is running.</td></tr>`;
+                tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:32px; color:var(--admin-error);">Error loading components: ${err.message}. Ensure backend is running.</td></tr>`;
             }
         }
+    }
+
+    function updateStats() {
+        if (statTotalComps) statTotalComps.textContent = allComponents.length;
+        if (statPublished) statPublished.textContent = allComponents.filter(c => c.status === 'published').length;
     }
 
     function renderTable() {
@@ -74,8 +77,8 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (filtered.length === 0) {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="5" style="text-align: center; padding: 48px; color: #6b7280;">
-                        <span class="material-symbols-outlined" style="font-size: 36px; color: #9ca3af; margin-bottom: 8px; display: block;">category</span>
+                    <td colspan="5" style="text-align: center; padding: 48px; color: var(--admin-text-muted);">
+                        <span class="material-symbols-outlined" style="font-size: 36px; color: rgba(27, 28, 26, 0.35); margin-bottom: 8px; display: block;">category</span>
                         No components found matching the criteria.
                     </td>
                 </tr>
@@ -92,33 +95,33 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ? `<span class="badge-published">Published</span>`
                 : `<span class="badge-draft">Draft</span>`;
 
-            const tagsHtml = (comp.tags && Array.isArray(comp.tags))
-                ? comp.tags.slice(0, 2).map(t => `<span style="font-size:11px; background:#f3f4f6; color:#4b5563; padding:2px 8px; border-radius:10px; margin-right:4px;">${t}</span>`).join('')
-                : '-';
+            const tagsHtml = (comp.tags && Array.isArray(comp.tags) && comp.tags.length > 0)
+                ? comp.tags.slice(0, 2).map(t => `<span class="table-tag">${t}</span>`).join('')
+                : '<span class="text-muted">-</span>';
 
             tr.innerHTML = `
                 <td>
-                    <div style="font-weight: 600; color: #111827;">${comp.name}</div>
-                    <div style="font-size: 12px; color: #9ca3af; font-family: monospace;">/${comp.slug}</div>
+                    <div style="font-weight: 600; color: var(--admin-charcoal);">${comp.name}</div>
+                    <div style="font-size: 12px; color: var(--admin-text-muted); font-family: monospace; margin-top: 2px;">/${comp.slug}</div>
                 </td>
                 <td>
-                    <span style="display: inline-flex; align-items: center; gap: 4px; font-weight: 500; font-size: 13px; color: #374151;">
-                        <span class="material-symbols-outlined" style="font-size: 16px; color: #7c3aed;">folder</span>
+                    <span style="display: inline-flex; align-items: center; gap: 6px; font-weight: 500; font-size: 13px; color: var(--admin-charcoal);">
+                        <span class="material-symbols-outlined" style="font-size: 16px; color: var(--admin-text-muted);">folder</span>
                         ${comp.category_name || 'Unassigned'}
                     </span>
                 </td>
                 <td>${statusBadge}</td>
                 <td>${tagsHtml}</td>
                 <td>
-                    <div class="action-links" style="display: flex; gap: 12px; align-items: center;">
-                        <a href="../landing/component.html?slug=${comp.slug}" target="_blank" class="action-link" style="color: #2563eb;" title="View on Website">
-                            <span class="material-symbols-outlined" style="font-size: 16px;">visibility</span>
+                    <div class="action-links" style="justify-content: flex-end;">
+                        <a href="../landing/component.html?slug=${comp.slug}" target="_blank" class="table-action-btn" title="View on Website">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">visibility</span>
                         </a>
-                        <a href="edit-component.html?id=${comp.id}" class="action-link" style="color: #4b5563;" title="Edit Component">
-                            <span class="material-symbols-outlined" style="font-size: 16px;">edit</span>
+                        <a href="edit-component.html?id=${comp.id}" class="table-action-btn" title="Edit Component">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">edit</span>
                         </a>
-                        <button class="btn-delete-comp" data-id="${comp.id}" data-name="${comp.name}" style="background:none; border:none; color: #ef4444; cursor: pointer; padding: 0;" title="Delete Component">
-                            <span class="material-symbols-outlined" style="font-size: 16px;">delete</span>
+                        <button class="table-action-btn danger btn-delete-comp" data-id="${comp.id}" data-name="${comp.name}" title="Delete Component">
+                            <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
                         </button>
                     </div>
                 </td>
@@ -127,9 +130,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             tableBody.appendChild(tr);
         });
 
-        // Bind delete buttons
-        const deleteBtns = tableBody.querySelectorAll('.btn-delete-comp');
-        deleteBtns.forEach(btn => {
+        tableBody.querySelectorAll('.btn-delete-comp').forEach(btn => {
             btn.addEventListener('click', async () => {
                 const id = btn.getAttribute('data-id');
                 const name = btn.getAttribute('data-name');
@@ -138,7 +139,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         await UISNIP_ADMIN_API.deleteAdminComponent(id);
                         allComponents = allComponents.filter(c => String(c.id) !== String(id));
                         renderTable();
-                        if (statTotalComps) statTotalComps.textContent = allComponents.length;
+                        updateStats();
                     } catch (err) {
                         alert(`Failed to delete: ${err.message}`);
                     }
@@ -147,7 +148,6 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     }
 
-    // Filter listeners
     if (searchInput) searchInput.addEventListener('input', renderTable);
     if (headerSearch) headerSearch.addEventListener('input', (e) => {
         if (searchInput) searchInput.value = e.target.value;
@@ -156,7 +156,5 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (catFilter) catFilter.addEventListener('change', renderTable);
     if (statusFilter) statusFilter.addEventListener('change', renderTable);
 
-    // Initial load
     loadData();
 });
-

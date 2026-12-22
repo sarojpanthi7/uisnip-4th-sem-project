@@ -41,19 +41,19 @@ document.addEventListener('DOMContentLoaded', async () => {
                         <div class="cat-icon-box">
                             <span class="material-symbols-outlined" style="font-size: 24px;">${cat.icon || 'folder'}</span>
                         </div>
-                        <span style="font-size: 12px; font-weight: 600; color: #6b7280; background: #f3f4f6; padding: 2px 8px; border-radius: 12px;">
+                        <span style="font-size: 12px; font-weight: 600; color: var(--admin-text-muted); background: var(--admin-surface); border: 1px solid var(--admin-border); padding: 3px 10px; border-radius: 9999px;">
                             ${compCount} ${compCount === 1 ? 'component' : 'components'}
                         </span>
                     </div>
-                    <h3 style="margin: 0 0 4px 0; font-size: 18px; font-weight: 600; color: #111827;">${cat.name}</h3>
-                    <div style="font-size: 12px; color: #9ca3af; font-family: monospace; margin-bottom: 8px;">slug: ${cat.slug}</div>
-                    <p style="font-size: 13px; color: #6b7280; line-height: 1.4; margin: 0 0 16px 0;">${cat.description || 'No description provided.'}</p>
+                    <h3 style="font-family: var(--admin-font-display); margin: 0 0 4px 0; font-size: 18px; font-weight: 700; color: var(--admin-charcoal);">${cat.name}</h3>
+                    <div style="font-size: 12px; color: var(--admin-text-muted); font-family: monospace; margin-bottom: 8px;">slug: ${cat.slug}</div>
+                    <p style="font-size: 13px; color: var(--admin-text-muted); line-height: 1.4; margin: 0 0 16px 0;">${cat.description || 'No description provided.'}</p>
                 </div>
                 <div style="border-top: 1px solid var(--admin-border); padding-top: 12px; display: flex; justify-content: space-between; align-items: center;">
-                    <a href="components.html" style="font-size: 13px; color: #7c3aed; text-decoration: none; font-weight: 500;">
+                    <a href="components.html" style="font-size: 13px; color: var(--admin-charcoal); text-decoration: none; font-weight: 600;">
                         View Components &rarr;
                     </a>
-                    <button class="btn-delete-cat" data-id="${cat.id}" data-name="${cat.name}" style="background: none; border: none; color: #ef4444; cursor: pointer; padding: 4px;" title="Delete Category">
+                    <button class="btn-delete-cat" data-id="${cat.id}" data-name="${cat.name}" style="background: none; border: none; color: var(--admin-text-muted); cursor: pointer; padding: 4px;" title="Delete Category">
                         <span class="material-symbols-outlined" style="font-size: 18px;">delete</span>
                     </button>
                 </div>

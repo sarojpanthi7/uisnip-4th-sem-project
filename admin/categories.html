@@ -6,7 +6,7 @@
     <title>Admin - Categories | UISNIP</title>
     
     <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     
     <!-- CSS -->
@@ -38,8 +38,9 @@
             width: 44px;
             height: 44px;
             border-radius: 10px;
-            background: #f3e8ff;
-            color: #7c3aed;
+            background: var(--admin-surface);
+            border: 1px solid var(--admin-border);
+            color: var(--admin-charcoal);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -115,12 +116,6 @@
         <aside class="admin-sidebar">
             <nav class="admin-sidebar-nav">
                 <div class="sidebar-section">
-                    <a href="components.html" class="sidebar-link">
-                        <span class="material-symbols-outlined sidebar-link-icon">dashboard</span> Components
-                    </a>
-                </div>
-                
-                <div class="sidebar-section">
                     <h3>Manage</h3>
                     <div class="sidebar-links">
                         <a href="categories.html" class="sidebar-link active">
@@ -138,8 +133,11 @@
                 <div class="sidebar-section">
                     <h3>Live Links</h3>
                     <div class="sidebar-links">
+                        <a href="../landing/index.html" class="sidebar-link">
+                            <span class="material-symbols-outlined sidebar-link-icon">home</span> Landing Page
+                        </a>
                         <a href="../landing/components.html" target="_blank" class="sidebar-link">
-                            <span class="material-symbols-outlined sidebar-link-icon">open_in_new</span> Public Library
+                            <span class="material-symbols-outlined sidebar-link-icon">grid_view</span> Component Library
                         </a>
                     </div>
                 </div>
@@ -167,14 +165,9 @@
             <div class="admin-scroll-area">
                 <div class="admin-content-inner">
                     
-                    <div style="display: flex; justify-content: space-between; align-items: flex-end;">
-                        <div>
-                            <h2 style="font-size: 24px; font-weight: 700; margin: 0 0 6px 0;">Component Categories</h2>
-                            <p class="text-muted" style="margin: 0; font-size: 14px;">Organize and group components for easy discovery and navigation.</p>
-                        </div>
-                        <button id="btn-add-cat-top" class="btn-admin-primary">
-                            <span class="material-symbols-outlined" style="font-size: 16px;">add</span> Add Category
-                        </button>
+                    <div>
+                        <h2 style="font-family: var(--admin-font-display); font-size: 32px; font-weight: 700; color: var(--admin-charcoal); margin: 0 0 6px 0;">Component Categories</h2>
+                        <p class="text-muted" style="margin: 0; font-size: 14px;">Organize and group components for easy discovery and navigation.</p>
                     </div>
 
                     <!-- Category Cards Grid -->

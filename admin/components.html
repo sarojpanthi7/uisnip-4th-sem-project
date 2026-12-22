@@ -6,7 +6,7 @@
     <title>Admin - Components | UISNIP</title>
     
     <!-- Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
     
     <!-- CSS -->
@@ -14,75 +14,188 @@
     <link href="css/sidebar.css" rel="stylesheet">
     <link href="css/forms.css" rel="stylesheet">
     <style>
+        .page-heading-title {
+            font-family: var(--admin-font-display);
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--admin-charcoal);
+            margin: 0 0 6px 0;
+            letter-spacing: -0.02em;
+        }
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
             gap: 16px;
-            margin-bottom: 24px;
         }
         .stat-card {
-            background: white;
+            background: #ffffff;
             border: 1px solid var(--admin-border);
             border-radius: 12px;
-            padding: 16px 20px;
+            padding: 20px 22px;
             display: flex;
             align-items: center;
             justify-content: space-between;
         }
         .stat-value {
-            font-size: 24px;
+            font-family: var(--admin-font-display);
+            font-size: 28px;
             font-weight: 700;
-            color: #111827;
+            color: var(--admin-charcoal);
             margin: 0;
+            line-height: 1.1;
         }
         .stat-label {
             font-size: 13px;
-            color: #6b7280;
-            margin: 4px 0 0 0;
+            font-weight: 500;
+            color: var(--admin-text-muted);
+            margin: 6px 0 0 0;
+        }
+        .stat-icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            background: var(--admin-surface);
+            border: 1px solid var(--admin-border);
+            color: var(--admin-charcoal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
         .filter-bar {
             display: flex;
             gap: 12px;
-            margin-bottom: 16px;
             align-items: center;
             flex-wrap: wrap;
         }
-        .filter-input {
+        .filter-input-wrap {
+            position: relative;
             flex-grow: 1;
-            min-width: 200px;
-            background: white;
+            min-width: 240px;
+        }
+        .filter-input-icon {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--admin-text-muted);
+            font-size: 18px;
+            pointer-events: none;
+        }
+        .filter-input {
+            width: 100%;
+            height: 42px;
+            box-sizing: border-box;
+            background: #ffffff;
             border: 1px solid var(--admin-border);
-            border-radius: 8px;
-            padding: 8px 12px;
+            border-radius: 10px;
+            padding: 0 14px 0 40px;
+            font-family: inherit;
             font-size: 14px;
+            color: var(--admin-charcoal);
             outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .filter-input:focus {
+            border-color: var(--admin-charcoal);
+            box-shadow: 0 0 0 2px rgba(27, 28, 26, 0.08);
         }
         .filter-select {
-            background: white;
+            height: 42px;
+            box-sizing: border-box;
+            background-color: #ffffff;
             border: 1px solid var(--admin-border);
-            border-radius: 8px;
-            padding: 8px 14px;
+            border-radius: 10px;
+            padding: 0 36px 0 14px;
+            font-family: inherit;
             font-size: 14px;
+            font-weight: 500;
+            color: var(--admin-charcoal);
             outline: none;
             cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%231b1c1a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .filter-select:focus {
+            border-color: var(--admin-charcoal);
+            box-shadow: 0 0 0 2px rgba(27, 28, 26, 0.08);
         }
         .badge-published {
-            background: #ecfdf5;
-            color: #059669;
-            padding: 3px 10px;
-            border-radius: 12px;
+            background: var(--admin-surface-dark);
+            color: var(--admin-charcoal);
+            border: 1px solid rgba(27, 28, 26, 0.14);
+            padding: 4px 10px;
+            border-radius: 9999px;
             font-size: 12px;
             font-weight: 600;
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .badge-published::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--admin-charcoal);
         }
         .badge-draft {
-            background: #fef3c7;
-            color: #d97706;
-            padding: 3px 10px;
-            border-radius: 12px;
+            background: #ffffff;
+            color: var(--admin-text-muted);
+            border: 1px dashed rgba(27, 28, 26, 0.25);
+            padding: 4px 10px;
+            border-radius: 9999px;
             font-size: 12px;
             font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .badge-draft::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(27, 28, 26, 0.35);
+        }
+        .table-tag {
+            font-size: 11px;
+            font-weight: 500;
+            background: var(--admin-surface);
+            color: rgba(27, 28, 26, 0.78);
+            border: 1px solid var(--admin-border);
+            padding: 3px 9px;
+            border-radius: 9999px;
             display: inline-block;
+            margin-right: 4px;
+        }
+        .table-action-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--admin-text-muted);
+            background: transparent;
+            border: 1px solid transparent;
+            cursor: pointer;
+            padding: 0;
+            text-decoration: none;
+            transition: all 0.15s ease;
+        }
+        .table-action-btn:hover {
+            background: var(--admin-surface-dark);
+            color: var(--admin-charcoal);
+            border-color: var(--admin-border);
+        }
+        .table-action-btn.danger:hover {
+            background: #fef2f2;
+            color: var(--admin-error);
+            border-color: rgba(186, 26, 26, 0.2);
         }
     </style>
 </head>
@@ -140,12 +253,6 @@
         <aside class="admin-sidebar">
             <nav class="admin-sidebar-nav">
                 <div class="sidebar-section">
-                    <a href="components.html" class="sidebar-link active">
-                        <span class="material-symbols-outlined sidebar-link-icon">dashboard</span> Components
-                    </a>
-                </div>
-                
-                <div class="sidebar-section">
                     <h3>Manage</h3>
                     <div class="sidebar-links">
                         <a href="categories.html" class="sidebar-link">
@@ -195,14 +302,9 @@
             <div class="admin-scroll-area">
                 <div class="admin-content-inner">
                     
-                    <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 20px;">
-                        <div>
-                            <h2 style="font-size: 24px; font-weight: 700; margin: 0 0 6px 0;">Component Library</h2>
-                            <p class="text-muted" style="margin: 0; font-size: 14px;">Manage, edit, publish and categorize your UI components.</p>
-                        </div>
-                        <a href="add-component.html" class="btn-admin-primary">
-                            <span class="material-symbols-outlined" style="font-size: 16px;">add</span> Add New Component
-                        </a>
+                    <div>
+                        <h2 class="page-heading-title">Component Library</h2>
+                        <p class="text-muted" style="margin: 0; font-size: 14px;">Manage, edit, publish and categorize your UI components.</p>
                     </div>
 
                     <!-- Stats Cards -->
@@ -212,27 +314,36 @@
                                 <h3 class="stat-value" id="stat-total-comps">0</h3>
                                 <p class="stat-label">Total Components</p>
                             </div>
-                            <span class="material-symbols-outlined" style="font-size: 32px; color: #7c3aed;">category</span>
+                            <div class="stat-icon-box">
+                                <span class="material-symbols-outlined" style="font-size: 20px;">category</span>
+                            </div>
                         </div>
                         <div class="stat-card">
                             <div>
                                 <h3 class="stat-value" id="stat-published-comps">0</h3>
                                 <p class="stat-label">Published</p>
                             </div>
-                            <span class="material-symbols-outlined" style="font-size: 32px; color: #059669;">check_circle</span>
+                            <div class="stat-icon-box">
+                                <span class="material-symbols-outlined" style="font-size: 20px;">check_circle</span>
+                            </div>
                         </div>
                         <div class="stat-card">
                             <div>
                                 <h3 class="stat-value" id="stat-total-cats">0</h3>
                                 <p class="stat-label">Categories</p>
                             </div>
-                            <span class="material-symbols-outlined" style="font-size: 32px; color: #2563eb;">folder_open</span>
+                            <div class="stat-icon-box">
+                                <span class="material-symbols-outlined" style="font-size: 20px;">folder_open</span>
+                            </div>
                         </div>
                     </div>
 
                     <!-- Filter Bar -->
                     <div class="filter-bar">
-                        <input type="text" id="table-search-input" class="filter-input" placeholder="Search components by name or description...">
+                        <div class="filter-input-wrap">
+                            <span class="material-symbols-outlined filter-input-icon">search</span>
+                            <input type="text" id="table-search-input" class="filter-input" placeholder="Search components by name or description...">
+                        </div>
                         <select id="table-category-filter" class="filter-select">
                             <option value="">All Categories</option>
                         </select>
@@ -252,12 +363,12 @@
                                     <th>Category</th>
                                     <th>Status</th>
                                     <th>Tags</th>
-                                    <th>Actions</th>
+                                    <th style="text-align: right;">Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="components-table-body">
                                 <tr>
-                                    <td colspan="5" style="text-align: center; padding: 32px; color: #9ca3af;">Loading components from PostgreSQL...</td>
+                                    <td colspan="5" style="text-align: center; padding: 32px; color: var(--admin-text-muted);">Loading components from PostgreSQL...</td>
                                 </tr>
                             </tbody>
                         </table>

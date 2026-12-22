@@ -46,13 +46,13 @@
 
 .sidebar-link:hover {
     color: var(--admin-text);
-    background-color: #f9fafb;
+    background-color: var(--admin-surface);
 }
 
 .sidebar-link.active {
-    color: var(--admin-primary);
-    background-color: rgba(115, 51, 242, 0.05);
-    font-weight: 500;
+    color: var(--admin-charcoal);
+    background-color: var(--admin-surface-dark);
+    font-weight: 600;
 }
 
 .sidebar-link-icon {
@@ -91,7 +91,7 @@
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    background-color: var(--admin-primary);
+    background-color: var(--admin-charcoal);
     color: white;
     display: flex;
     align-items: center;

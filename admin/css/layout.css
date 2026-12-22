@@ -1,17 +1,21 @@
 :root {
     --admin-primary: #7333F2;
+    --admin-charcoal: #1b1c1a;
     --admin-surface: #fbf9f5;
     --admin-surface-dark: #f4f1ea;
-    --admin-border: #e5e2db;
-    --admin-text: #1f2937;
-    --admin-text-muted: #6b7280;
+    --admin-border: rgba(27, 28, 26, 0.1);
+    --admin-text: #1b1c1a;
+    --admin-text-muted: rgba(27, 28, 26, 0.65);
     --admin-bg-white: #ffffff;
+    --admin-error: #ba1a1a;
+    --admin-font-display: 'Libre Caslon Text', serif;
+    --admin-font-body: 'Hanken Grotesk', sans-serif;
 }
 
 body.admin-body {
     background-color: var(--admin-surface);
     color: var(--admin-text);
-    font-family: 'Inter', sans-serif;
+    font-family: var(--admin-font-body);
     margin: 0;
     height: 100vh;
     display: flex;
@@ -135,8 +139,8 @@ body.admin-body {
 }
 
 .admin-search input:focus {
-    border-color: var(--admin-primary);
-    box-shadow: 0 0 0 2px rgba(115, 51, 242, 0.2);
+    border-color: var(--admin-charcoal);
+    box-shadow: 0 0 0 2px rgba(27, 28, 26, 0.08);
 }
 
 .admin-search-shortcut {
@@ -183,12 +187,12 @@ body.admin-body {
 
 .btn-admin-primary {
     padding: 8px 16px;
-    background: var(--admin-text);
+    background: var(--admin-charcoal);
     color: white;
     border: none;
     border-radius: 8px;
     font-size: 14px;
-    font-weight: 500;
+    font-weight: 600;
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -199,7 +203,7 @@ body.admin-body {
 }
 
 .btn-admin-primary:hover {
-    background: #111827;
+    background: rgba(27, 28, 26, 0.88);
 }
 
 /* Wrapper */
@@ -225,12 +229,12 @@ body.admin-body {
 }
 
 .admin-content-inner {
-    max-width: 900px;
+    max-width: 1020px;
     margin: 0 auto;
     width: 100%;
     display: flex;
     flex-direction: column;
-    gap: 32px;
+    gap: 28px;
     padding-bottom: 48px;
 }
 
