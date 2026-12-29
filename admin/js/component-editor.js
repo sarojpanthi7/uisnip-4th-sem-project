@@ -208,7 +208,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ]
             },
             input: {
-                textLabel: 'Label Text',
+                textControls: [
+                    { id: 'pg-var-text', label: 'Label Text', placeholder: 'Input label' },
+                    { id: 'pg-var-placeholder', label: 'Placeholder', placeholder: 'Input placeholder' }
+                ],
                 variantLabel: null,
                 colorLabel: 'Focus Glow Color',
                 defaultColor: '#7c3aed',
@@ -386,6 +389,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const pgText = document.getElementById('pg-var-text');
         const pgBadge = document.getElementById('pg-var-badge');
+        const pgPlaceholder = document.getElementById('pg-var-placeholder');
         const pgVariant = document.getElementById('pg-var-variant');
         const pgColor = document.getElementById('pg-var-color');
 
@@ -483,11 +487,22 @@ document.addEventListener('DOMContentLoaded', async () => {
             const badgeMatch = htmlTextarea.value.match(/<span class="card-badge">([^<]*)<\/span>/);
             pgBadge.value = badgeMatch ? badgeMatch[1] : '';
         }
+
+        if (pgPlaceholder) {
+            const phMatch = htmlTextarea.value.match(/<(?:input|textarea)\b[^>]*?\bplaceholder\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+            const rawPh = phMatch ? (phMatch[1] !== undefined ? phMatch[1] : phMatch[2]) : '';
+            pgPlaceholder.value = rawPh
+                .replace(/&quot;/g, '"')
+                .replace(/&lt;/g, '<')
+                .replace(/&gt;/g, '>')
+                .replace(/&amp;/g, '&');
+        }
     }
 
     function bindPlaygroundEvents(profile) {
         const pgText = document.getElementById('pg-var-text');
         const pgBadge = document.getElementById('pg-var-badge');
+        const pgPlaceholder = document.getElementById('pg-var-placeholder');
         const pgVariant = document.getElementById('pg-var-variant');
         const pgColor = document.getElementById('pg-var-color');
         const pgRadius = document.getElementById('pg-var-radius');
@@ -538,6 +553,30 @@ document.addEventListener('DOMContentLoaded', async () => {
                     htmlTextarea.value = htmlMarkup;
                     renderPreview();
                 }
+            });
+        }
+
+        if (pgPlaceholder) {
+            pgPlaceholder.addEventListener('input', (e) => {
+                const escaped = e.target.value
+                    .replace(/&/g, '&amp;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;');
+                let htmlMarkup = htmlTextarea.value;
+                if (/<(?:input|textarea)\b[^>]*?\bplaceholder\s*=\s*(?:"[^"]*"|'[^']*')/i.test(htmlMarkup)) {
+                    htmlMarkup = htmlMarkup.replace(
+                        /(<(?:input|textarea)\b[^>]*?\bplaceholder\s*=\s*)(?:"[^"]*"|'[^']*')/i,
+                        `$1"${escaped}"`
+                    );
+                } else {
+                    htmlMarkup = htmlMarkup.replace(
+                        /(<(?:input|textarea)\b[^>]*?)(\s*\/?>)/i,
+                        `$1 placeholder="${escaped}"$2`
+                    );
+                }
+                htmlTextarea.value = htmlMarkup;
+                renderPreview();
             });
         }
 
@@ -830,6 +869,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const profile = getEditorProfile();
         const pgText = document.getElementById('pg-var-text');
         const pgBadge = document.getElementById('pg-var-badge');
+        const pgPlaceholder = document.getElementById('pg-var-placeholder');
         const pgVariant = document.getElementById('pg-var-variant');
         const pgColor = document.getElementById('pg-var-color');
         const pgRadius = document.getElementById('pg-var-radius');
@@ -863,6 +903,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             return {
                 controls: [
                     { id: 'text', type: 'text', label: 'Label Text', default: pgText ? pgText.value : 'Email Address' },
+                    { id: 'placeholder', type: 'text', label: 'Placeholder', default: pgPlaceholder ? pgPlaceholder.value : 'you@domain.com' },
                     { id: 'radius', type: 'slider', label: 'Border Radius', min: 0, max: 24, unit: 'px', default: pgRadius ? parseInt(pgRadius.value, 10) : 10 },
                     { id: 'padX', type: 'slider', label: 'Padding X', min: 10, max: 36, unit: 'px', default: pgPadX ? parseInt(pgPadX.value, 10) : 14 },
                     { id: 'padY', type: 'slider', label: 'Padding Y', min: 8, max: 20, unit: 'px', default: pgPadY ? parseInt(pgPadY.value, 10) : 12 },

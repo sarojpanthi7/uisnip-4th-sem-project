@@ -346,9 +346,10 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (ctrl.type === 'text') {
                 group.innerHTML = `
                     <label class="control-label">${ctrl.label}</label>
-                    <input class="control-input" id="ctrl-${ctrl.id}" type="text" value="${ctrl.default || ''}">
+                    <input class="control-input" id="ctrl-${ctrl.id}" type="text">
                 `;
                 const input = group.querySelector('input');
+                input.value = ctrl.default || '';
                 input.addEventListener('input', (e) => {
                     currentState[ctrl.id] = e.target.value;
                     touchedControls.add(ctrl.id);
@@ -507,6 +508,25 @@ document.addEventListener('DOMContentLoaded', async () => {
                 /(<span class="card-badge">)([^<]*)(<\/span>)/g,
                 (m, open, _old, close) => `${open}${currentState.badgeText}${close}`
             );
+        }
+
+        if (touchedControls.has('placeholder') && currentState.placeholder !== undefined) {
+            const escapedPh = String(currentState.placeholder)
+                .replace(/&/g, '&amp;')
+                .replace(/"/g, '&quot;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+            if (/<(?:input|textarea)\b[^>]*?\bplaceholder\s*=\s*(?:"[^"]*"|'[^']*')/i.test(htmlMarkup)) {
+                htmlMarkup = htmlMarkup.replace(
+                    /(<(?:input|textarea)\b[^>]*?\bplaceholder\s*=\s*)(?:"[^"]*"|'[^']*')/i,
+                    `$1"${escapedPh}"`
+                );
+            } else {
+                htmlMarkup = htmlMarkup.replace(
+                    /(<(?:input|textarea)\b[^>]*?)(\s*\/?>)/i,
+                    `$1 placeholder="${escapedPh}"$2`
+                );
+            }
         }
 
         demoContainer.innerHTML = htmlMarkup;

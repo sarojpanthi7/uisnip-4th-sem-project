@@ -345,6 +345,7 @@ async function initDatabase() {
         variables: {
           controls: [
             { id: 'text', type: 'text', label: 'Label Text', default: 'Email Address' },
+            { id: 'placeholder', type: 'text', label: 'Placeholder', default: 'you@domain.com' },
             { id: 'radius', type: 'slider', label: 'Border Radius', min: 0, max: 24, unit: 'px', default: 10 },
             { id: 'padX', type: 'slider', label: 'Padding X', min: 10, max: 36, unit: 'px', default: 14 },
             { id: 'padY', type: 'slider', label: 'Padding Y', min: 8, max: 20, unit: 'px', default: 12 },
@@ -493,6 +494,7 @@ async function initDatabase() {
   const inputVars = JSON.stringify({
     controls: [
       { id: 'text', type: 'text', label: 'Label Text', default: 'Email Address' },
+      { id: 'placeholder', type: 'text', label: 'Placeholder', default: 'you@domain.com' },
       { id: 'radius', type: 'slider', label: 'Border Radius', min: 0, max: 24, unit: 'px', default: 10 },
       { id: 'padX', type: 'slider', label: 'Padding X', min: 10, max: 36, unit: 'px', default: 14 },
       { id: 'padY', type: 'slider', label: 'Padding Y', min: 8, max: 20, unit: 'px', default: 12 },
