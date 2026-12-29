@@ -1,142 +1,74 @@
-# uisnip Architecture
+# UISNIP Architecture
+
+UISNIP is a dynamic UI component library, live playground, and interactive list builder powered by Node.js, Express, and PostgreSQL.
 
 ## Project Structure
 
-- `landing/`
-	- `index.html`
-	- `components.html`
-	- `component.html`
-	- `login.html`
-	- `assets/`
-		- `images/`
-		- `logos/`
-		- `icons/`
-	- `css/`
-		- `main.css`
-		- `variables.css`
-		- `navbar.css`
-		- `hero.css`
-		- `components.css`
-		- `component-detail.css`
-		- `responsive.css`
-	- `js/`
-		- `main.js`
-		- `navbar.js`
-		- `components.js`
-		- `component-detail.js`
-		- `search.js`
-		- `api.js`
+- `landing/` (Public Frontend)
+  - `index.html` — Landing page with hero search and latest published components
+  - `components.html` — Component catalog with category filter pills and live previews
+  - `component.html` — Component detail page with real-time Playground and HTML/CSS copy
+  - `lists.html` — Interactive List Builder (`<ul>`, `<ol>`, `<dl>/<dt>/<dd>`)
+  - `login.html` — Admin login page
+  - `assets/`
+    - `icons/`
+    - `images/`
+    - `logos/`
+  - `css/`
+    - `variables.css`
+    - `main.css`
+    - `navbar.css`
+    - `hero.css`
+    - `components.css`
+    - `component-detail.css`
+    - `auth.css`
+    - `responsive.css`
+  - `js/`
+    - `api.js` — Public & login API client
+    - `main.js` — Landing page search & dynamic components loader
+    - `navbar.js` — Dropdown navigation logic
+    - `components.js` — Catalog filtering & category sidebar
+    - `component-detail.js` — Dynamic Playground & code highlighting
+    - `list-builder.js` — Custom list generator (`ul`, `ol`, `dl`) & clipboard copy
+    - `auth.js` — Admin login submission & token storage
 
-- `admin/`
-	- `index.html`
-	- `components.html`
-	- `add-component.html`
-	- `edit-component.html`
-	- `categories.html`
-	- `tags.html`
-	- `faq.html`
-	- `settings.html`
-	- `assets/`
-		- `images/`
-		- `logos/`
-		- `icons/`
-	- `css/`
-		- `main.css`
-		- `variables.css`
-		- `layout.css`
-		- `sidebar.css`
-		- `topbar.css`
-		- `dashboard.css`
-		- `components.css`
-		- `component-editor.css`
-		- `forms.css`
-		- `responsive.css`
-	- `js/`
-		- `main.js`
-		- `auth.js`
-		- `sidebar.js`
-		- `dashboard.js`
-		- `components.js`
-		- `component-editor.js`
-		- `categories.js`
-		- `tags.js`
-		- `faq.js`
-		- `settings.js`
-		- `api.js`
+- `admin/` (Protected Admin Panel)
+  - `components.html` — Dashboard stats, component table, search/filters, featured toggle
+  - `add-component.html` — Create & publish custom components with live preview and templates
+  - `edit-component.html` — Edit existing components
+  - `categories.html` — Create & delete component categories
+  - `css/`
+    - `layout.css`
+    - `sidebar.css`
+    - `forms.css`
+  - `js/`
+    - `api.js` — Admin API client with Bearer token auth & session guard
+    - `components.js` — Component list table, filters, featured toggle, delete
+    - `component-editor.js` — Two-way synced HTML/CSS editor & live preview
+    - `categories.js` — Category management controller
 
-- `backend/`
-	- `src/`
-		- `server.js`
-		- `app.js`
-		- `config/`
-			- `env.js`
-			- `database.js`
-		- `routes/`
-			- `auth.routes.js`
-			- `component.routes.js`
-			- `category.routes.js`
-			- `tag.routes.js`
-			- `faq.routes.js`
-			- `dashboard.routes.js`
-		- `controllers/`
-			- `auth.controller.js`
-			- `component.controller.js`
-			- `category.controller.js`
-			- `tag.controller.js`
-			- `faq.controller.js`
-			- `dashboard.controller.js`
-		- `services/`
-			- `auth.service.js`
-			- `component.service.js`
-			- `category.service.js`
-			- `tag.service.js`
-			- `faq.service.js`
-			- `dashboard.service.js`
-		- `repositories/`
-			- `component.repository.js`
-			- `category.repository.js`
-			- `tag.repository.js`
-			- `faq.repository.js`
-			- `admin.repository.js`
-		- `middleware/`
-			- `auth.middleware.js`
-			- `error.middleware.js`
-			- `validation.middleware.js`
-		- `validators/`
-			- `component.validator.js`
-			- `category.validator.js`
-			- `tag.validator.js`
-			- `faq.validator.js`
-		- `utils/`
-			- `response.js`
-			- `pagination.js`
-			- `slug.js`
-	- `database/`
-		- `migrations/`
-			- `001_create_admins.sql`
-			- `002_create_categories.sql`
-			- `003_create_tags.sql`
-			- `004_create_components.sql`
-			- `005_create_component_variables.sql`
-			- `006_create_faqs.sql`
-			- `007_create_component_tags.sql`
-		- `seeds/`
-			- `admin.seed.sql`
-			- `categories.seed.sql`
-			- `components.seed.sql`
-		- `schema.sql`
-	- `tests/`
-		- `auth.test.js`
-		- `components.test.js`
-		- `categories.test.js`
-	- `package.json`
-	- `.env`
+- `backend/` (Express Server & PostgreSQL)
+  - `src/`
+    - `server.js` — HTTP server entrypoint (port `3000`)
+    - `app.js` — Express setup, CORS, static file serving (`/landing`, `/admin`), API mounting, error handler
+    - `config/`
+      - `env.js` — Environment variables & PostgreSQL connection config
+      - `database.js` — `pg` connection pool and query helper
+    - `database/`
+      - `init.js` — Applies schema, migrates columns, seeds initial categories, components, and admin user
+    - `routes/`
+      - `public/index.js` — Read-only public component/category routes and like endpoint
+      - `admin/index.js` — Admin login (`POST /api/admin/login`), `requireAdminAuth` HMAC token check, and CRUD routes
+    - `utils/`
+      - `slug.js` — URL slug generator
+  - `database/`
+    - `schema.sql` — PostgreSQL table definitions (`categories`, `components`, `admins`)
+  - `package.json`
+  - `.env` / `.env.example`
 
 - `docs/`
-	- `API.md`
-	- `DATABASE.md`
-	- `COMPONENT-SYSTEM.md`
+  - `API.md` — REST API endpoints reference
+  - `DATABASE.md` — PostgreSQL schema reference
 
 - `.gitignore`
-- `README.md`
-- `package.json`
+- `ARCHITECTURE.md`

@@ -1,7 +1,4 @@
-// UISNIP Public API Client
-const API_BASE_URL = (window.location.protocol === 'file:' || (window.location.port && window.location.port !== '3000'))
-  ? 'http://localhost:3000'
-  : '';
+const API_BASE_URL = 'http://localhost:3000';
 
 const API = {
   async getCategories() {
