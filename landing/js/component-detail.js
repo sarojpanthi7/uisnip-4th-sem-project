@@ -451,6 +451,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         let htmlMarkup = currentComponent.html_code;
         const isDlComponent = /^<dl\b/i.test(htmlMarkup.trim());
         const isListComponent = /^<(ul|ol|dl)\b/i.test(htmlMarkup.trim()) || currentComponent.category_slug === 'lists';
+        const isInputComponent = currentComponent.category_slug === 'inputs' || /uisnip-input/.test(htmlMarkup) || /^<input\b/i.test(htmlMarkup.trim());
+        const isStepperComponent = /uisnip-stepper/.test(htmlMarkup);
+        const isDockComponent = /uisnip-dock/.test(htmlMarkup);
+
+        function hexToRgba(hex, alpha) {
+            const clean = String(hex || '#7c3aed').replace('#', '');
+            const full = clean.length === 3 ? clean.split('').map(c => c + c).join('') : clean;
+            const num = parseInt(full, 16);
+            if (Number.isNaN(num)) return `rgba(124, 58, 237, ${alpha})`;
+            return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
+        }
 
         if (isListComponent && currentState.listType) {
             const targetTag = currentState.listType === 'OL' ? 'ol' : 'ul';
@@ -563,6 +574,75 @@ document.addEventListener('DOMContentLoaded', async () => {
                 }
                 dynamicStyleTag.textContent = customizedCss;
             }
+        } else if (isInputComponent) {
+            const inputEl = demoContainer.querySelector('.uisnip-input, input, textarea') || targetElement;
+            const iconEl = demoContainer.querySelector('.input-icon');
+            const radius = currentState.radius !== undefined ? parseInt(currentState.radius, 10) : 10;
+            const padX = currentState.padX !== undefined ? parseInt(currentState.padX, 10) : 14;
+            const padY = currentState.padY !== undefined ? parseInt(currentState.padY, 10) : 12;
+            const focusColor = currentState.bgColor || '#7c3aed';
+            const padLeft = iconEl ? padX + 28 : padX;
+
+            if (inputEl) {
+                inputEl.style.borderRadius = `${radius}px`;
+                inputEl.style.padding = `${padY}px ${padX}px ${padY}px ${padLeft}px`;
+            }
+            if (iconEl) {
+                iconEl.style.left = `${padX}px`;
+            }
+
+            customizedCss = customizedCss
+                .replace(/(\.uisnip-input\s*\{[\s\S]*?border-radius:\s*)([^;]+)(;)/i, `$1${radius}px$3`)
+                .replace(/(\.uisnip-input\s*\{[\s\S]*?padding:\s*)([^;]+)(;)/i, `$1${padY}px ${padX}px ${padY}px ${padLeft}px$3`)
+                .replace(/(\.input-icon\s*\{[\s\S]*?left:\s*)([^;]+)(;)/i, `$1${padX}px$3`)
+                .replace(
+                    /(\.uisnip-input:focus\s*\{[\s\S]*?border-color:\s*)([^;\n]+)(;[\s\S]*?box-shadow:\s*)([^;\n]+)(;)/i,
+                    `$1${focusColor}$30 0 0 4px ${hexToRgba(focusColor, 0.15)}$5`
+                );
+            dynamicStyleTag.textContent = customizedCss;
+        } else if (isStepperComponent) {
+            const radius = currentState.radius !== undefined ? parseInt(currentState.radius, 10) : 12;
+            const width = currentState.padX !== undefined ? parseInt(currentState.padX, 10) : 280;
+            const accent = currentState.bgColor || '#8b5cf6';
+            if (targetElement) {
+                targetElement.style.borderRadius = `${radius}px`;
+                targetElement.style.width = `${width}px`;
+            }
+            const progressEl = demoContainer.querySelector('.stepper-progress');
+            if (progressEl) {
+                progressEl.style.background = accent;
+            }
+            customizedCss = customizedCss
+                .replace(/(\.uisnip-stepper\s*\{[\s\S]*?width:\s*)([^;]+)(;)/i, `$1${width}px$3`)
+                .replace(/(\.uisnip-stepper\s*\{[\s\S]*?border-radius:\s*)([^;]+)(;)/i, `$1${radius}px$3`)
+                .replace(/(\.stepper-progress\s*\{[\s\S]*?background:\s*)([^;]+)(;)/i, `$1${accent}$3`);
+            dynamicStyleTag.textContent = customizedCss;
+        } else if (isDockComponent) {
+            const radius = currentState.radius !== undefined ? parseInt(currentState.radius, 10) : 9999;
+            const padX = currentState.padX !== undefined ? parseInt(currentState.padX, 10) : 16;
+            const accent = currentState.bgColor || '#111827';
+            const variant = currentState.variant || 'Filled';
+
+            if (targetElement) {
+                targetElement.style.borderRadius = `${radius}px`;
+                targetElement.style.padding = `10px ${padX}px`;
+                if (variant === 'Outline') {
+                    targetElement.style.background = 'transparent';
+                    targetElement.style.border = `2px solid ${accent}`;
+                } else if (variant === 'Ghost') {
+                    targetElement.style.background = 'transparent';
+                    targetElement.style.border = 'none';
+                }
+            }
+            const activeItem = demoContainer.querySelector('.dock-item.active');
+            if (activeItem) {
+                activeItem.style.background = accent;
+            }
+            customizedCss = customizedCss
+                .replace(/(\.uisnip-dock\s*\{[\s\S]*?border-radius:\s*)([^;]+)(;)/i, `$1${radius}px$3`)
+                .replace(/(\.uisnip-dock\s*\{[\s\S]*?padding:\s*)([^;]+)(;)/i, `$110px ${padX}px$3`)
+                .replace(/(\.dock-item\.active\s*\{[\s\S]*?background:\s*)([^;]+)(;)/i, `$1${accent}$3`);
+            dynamicStyleTag.textContent = customizedCss;
         } else {
             if (targetElement) {
                 // Apply Sliders

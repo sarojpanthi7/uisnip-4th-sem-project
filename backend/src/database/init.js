@@ -345,6 +345,7 @@ async function initDatabase() {
           controls: [
             { id: 'text', type: 'text', label: 'Label Text', default: 'Email Address' },
             { id: 'radius', type: 'slider', label: 'Border Radius', min: 0, max: 24, unit: 'px', default: 10 },
+            { id: 'padX', type: 'slider', label: 'Padding X', min: 10, max: 36, unit: 'px', default: 14 },
             { id: 'padY', type: 'slider', label: 'Padding Y', min: 8, max: 20, unit: 'px', default: 12 },
             { id: 'bgColor', type: 'color', label: 'Focus Glow Color', options: ['#7c3aed', '#2563eb', '#059669', '#ea580c', '#111827'], default: '#7c3aed' }
           ]
@@ -361,6 +362,7 @@ async function initDatabase() {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  box-sizing: border-box;
 }
 
 .uisnip-input-label {
@@ -385,10 +387,12 @@ async function initDatabase() {
 
 .uisnip-input {
   width: 100%;
+  box-sizing: border-box;
   padding: 12px 14px 12px 42px;
   border: 1px solid #d1d5db;
   border-radius: 10px;
   font-size: 14px;
+  color: #111827;
   outline: none;
   background: #ffffff;
   transition: all 0.2s ease;
@@ -477,6 +481,24 @@ async function initDatabase() {
     );
     console.log('✓ Default admin created (admin@uisnip.com / admin123).');
   }
+
+  // Sync Modern Floating Input to include Padding X and box-sizing
+  const inputVars = JSON.stringify({
+    controls: [
+      { id: 'text', type: 'text', label: 'Label Text', default: 'Email Address' },
+      { id: 'radius', type: 'slider', label: 'Border Radius', min: 0, max: 24, unit: 'px', default: 10 },
+      { id: 'padX', type: 'slider', label: 'Padding X', min: 10, max: 36, unit: 'px', default: 14 },
+      { id: 'padY', type: 'slider', label: 'Padding Y', min: 8, max: 20, unit: 'px', default: 12 },
+      { id: 'bgColor', type: 'color', label: 'Focus Glow Color', options: ['#7c3aed', '#2563eb', '#059669', '#ea580c', '#111827'], default: '#7c3aed' }
+    ]
+  });
+  const inputCss = `.uisnip-input-group {\n  width: 300px;\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n  box-sizing: border-box;\n}\n\n.uisnip-input-label {\n  font-size: 13px;\n  font-weight: 600;\n  color: #374151;\n}\n\n.input-wrapper {\n  position: relative;\n  display: flex;\n  align-items: center;\n}\n\n.input-icon {\n  position: absolute;\n  left: 14px;\n  font-size: 18px;\n  color: #9ca3af;\n  pointer-events: none;\n}\n\n.uisnip-input {\n  width: 100%;\n  box-sizing: border-box;\n  padding: 12px 14px 12px 42px;\n  border: 1px solid #d1d5db;\n  border-radius: 10px;\n  font-size: 14px;\n  color: #111827;\n  outline: none;\n  background: #ffffff;\n  transition: all 0.2s ease;\n}\n\n.uisnip-input:focus {\n  border-color: #7c3aed;\n  box-shadow: 0 0 0 4px rgba(124, 58, 237, 0.15);\n}`;
+  await query(
+    `UPDATE components
+     SET variables = $1, css_code = $2, updated_at = NOW()
+     WHERE slug = 'modern-floating-input'`,
+    [inputVars, inputCss]
+  );
 
   console.log('✓ Database initialization complete.');
 }
