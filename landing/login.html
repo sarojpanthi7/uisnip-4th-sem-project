@@ -78,12 +78,12 @@
                 <p class="auth-subtitle">Enter your credentials to access the admin suite.</p>
             </div>
 
-            <form id="admin-login-form" class="auth-form">
+            <form id="admin-login-form" class="auth-form" autocomplete="off">
                 <div class="auth-form-group">
                     <label class="auth-label">Email Address</label>
                     <div class="auth-input-wrapper">
                         <span class="material-symbols-outlined auth-input-icon">mail</span>
-                        <input type="email" id="email" class="auth-input" placeholder="admin@uisnip.com" value="admin@uisnip.com" required>
+                        <input type="email" id="email" class="auth-input" placeholder="Enter admin email" autocomplete="off" required>
                     </div>
                 </div>
 
@@ -91,7 +91,7 @@
                     <label class="auth-label">Password</label>
                     <div class="auth-input-wrapper">
                         <span class="material-symbols-outlined auth-input-icon">lock</span>
-                        <input type="password" id="password" class="auth-input" placeholder="••••••••" value="admin123" required>
+                        <input type="password" id="password" class="auth-input" placeholder="••••••••" autocomplete="new-password" required>
                         <button type="button" id="toggle-password" class="auth-input-action">
                             <span class="material-symbols-outlined">visibility_off</span>
                         </button>

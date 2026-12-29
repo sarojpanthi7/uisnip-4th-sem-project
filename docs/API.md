@@ -27,7 +27,8 @@ Defined in `backend/src/routes/public/index.js`. All component uploads are restr
 Defined in `backend/src/routes/admin/index.js`. All endpoints except `POST /api/admin/login` are protected by `requireAdminAuth` and require an `Authorization: Bearer <token>` header.
 
 ### 1. Authentication & Dashboard
-- **`POST /api/admin/login`**: Validate admin email/password against the `admins` table and return an HMAC-SHA256 signed session token.
+- **`POST /api/admin/login`**: Validate admin email/password against the `admins` table (scrypt hash verification) and return an HMAC-SHA256 signed session token.
+- **`PUT /api/admin/password`**: Verify the current admin password and update `admins.password_hash` with a salted `scrypt` hash.
 - **`GET /api/admin/dashboard`**: Returns aggregate counts (`totalComponents`, `totalCategories`, `published`, `drafts`, `featured`) and the 5 most recent components.
 
 ### 2. Component Management

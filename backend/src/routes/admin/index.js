@@ -4,6 +4,7 @@ const router = express.Router();
 const config = require('../../config/env');
 const { query } = require('../../config/database');
 const { generateSlug } = require('../../utils/slug');
+const { hashPassword, verifyPassword } = require('../../utils/password');
 
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
@@ -51,11 +52,14 @@ router.post('/login', async (req, res, next) => {
     }
 
     const result = await query('SELECT * FROM admins WHERE email = $1', [email.trim().toLowerCase()]);
-    if (result.rows.length === 0 || result.rows[0].password_hash !== password) {
+    if (result.rows.length === 0 || !verifyPassword(password, result.rows[0].password_hash)) {
       return res.status(401).json({ success: false, error: { message: 'Invalid email or password' } });
     }
 
     const admin = result.rows[0];
+    if (!admin.password_hash.startsWith('scrypt$')) {
+      await query('UPDATE admins SET password_hash = $1 WHERE id = $2', [hashPassword(password), admin.id]);
+    }
     const token = signAdminToken({ id: admin.id, email: admin.email, role: admin.role });
     res.json({
       success: true,
@@ -74,6 +78,54 @@ router.post('/login', async (req, res, next) => {
 
 // Protect all admin endpoints below
 router.use(requireAdminAuth);
+
+// 0.1 Change Admin Password
+router.put('/password', async (req, res, next) => {
+  try {
+    const { currentPassword, newPassword } = req.body || {};
+    if (typeof currentPassword !== 'string' || typeof newPassword !== 'string' || !currentPassword || !newPassword) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'Current password and new password are required' }
+      });
+    }
+
+    if (newPassword.length < 6) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'New password must be at least 6 characters long' }
+      });
+    }
+
+    if (currentPassword === newPassword) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'New password must be different from your current password' }
+      });
+    }
+
+    const result = await query('SELECT id, password_hash FROM admins WHERE id = $1', [req.admin.id]);
+    if (result.rows.length === 0) {
+      return res.status(404).json({ success: false, error: { message: 'Admin account not found' } });
+    }
+
+    if (!verifyPassword(currentPassword, result.rows[0].password_hash)) {
+      return res.status(400).json({
+        success: false,
+        error: { message: 'Current password is incorrect' }
+      });
+    }
+
+    await query('UPDATE admins SET password_hash = $1 WHERE id = $2', [hashPassword(newPassword), req.admin.id]);
+
+    res.json({
+      success: true,
+      message: 'Password updated successfully'
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 
 // 1. Dashboard Stats
 router.get('/dashboard', async (req, res, next) => {

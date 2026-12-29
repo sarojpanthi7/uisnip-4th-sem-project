@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { query } = require('../config/database');
+const { hashPassword } = require('../utils/password');
 
 async function initDatabase() {
   console.log('--- Initializing UISNIP PostgreSQL Database ---');
@@ -473,13 +474,19 @@ async function initDatabase() {
   }
 
   // 4. Admin user
-  const adminCheck = await query('SELECT COUNT(*) FROM admins');
-  if (parseInt(adminCheck.rows[0].count, 10) === 0) {
+  const adminCheck = await query('SELECT id, password_hash FROM admins');
+  if (adminCheck.rows.length === 0) {
     await query(
       'INSERT INTO admins (username, email, password_hash, role) VALUES ($1, $2, $3, $4)',
-      ['admin', 'admin@uisnip.com', 'admin123', 'admin']
+      ['admin', 'admin@uisnip.com', hashPassword('admin123'), 'admin']
     );
-    console.log('✓ Default admin created (admin@uisnip.com / admin123).');
+    console.log('✓ Default admin created (admin@uisnip.com).');
+  } else {
+    for (const row of adminCheck.rows) {
+      if (row.password_hash && !row.password_hash.startsWith('scrypt$')) {
+        await query('UPDATE admins SET password_hash = $1 WHERE id = $2', [hashPassword(row.password_hash), row.id]);
+      }
+    }
   }
 
   // Sync Modern Floating Input to include Padding X and box-sizing

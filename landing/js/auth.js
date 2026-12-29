@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
 
             const email = emailInput.value.trim();
-            const password = passwordInput.value.trim();
+            const password = passwordInput.value;
             errorMsg.style.display = 'none';
 
             try {

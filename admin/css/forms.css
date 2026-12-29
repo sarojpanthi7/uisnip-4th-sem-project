@@ -312,3 +312,124 @@
 .action-link:hover {
     text-decoration: underline;
 }
+
+/* Shared Admin Modal (Change Password) */
+.admin-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(27, 28, 26, 0.45);
+    backdrop-filter: blur(4px);
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.admin-modal-overlay.open {
+    display: flex;
+}
+
+.admin-modal-card {
+    background: #ffffff;
+    border: 1px solid var(--admin-border);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 440px;
+    padding: 24px;
+    box-shadow: 0 20px 44px rgba(27, 28, 26, 0.16);
+    box-sizing: border-box;
+}
+
+.admin-modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.admin-modal-title {
+    margin: 0;
+    font-family: var(--admin-font-display);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--admin-charcoal);
+}
+
+.admin-modal-subtitle {
+    margin: 4px 0 0 0;
+    font-size: 13px;
+    color: var(--admin-text-muted);
+}
+
+.admin-modal-close {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--admin-text-muted);
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.admin-modal-close:hover {
+    background: var(--admin-surface-dark);
+    color: var(--admin-charcoal);
+}
+
+.admin-password-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.admin-password-wrap .form-input {
+    padding-right: 42px;
+}
+
+.admin-password-toggle {
+    position: absolute;
+    right: 8px;
+    background: transparent;
+    border: none;
+    color: var(--admin-text-muted);
+    cursor: pointer;
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-password-toggle:hover {
+    color: var(--admin-charcoal);
+    background: var(--admin-surface);
+}
+
+.admin-modal-feedback {
+    display: none;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.admin-modal-feedback.error {
+    display: block;
+    background: #fef2f2;
+    border: 1px solid rgba(186, 26, 26, 0.2);
+    color: var(--admin-error);
+}
+
+.admin-modal-feedback.success {
+    display: block;
+    background: var(--admin-surface-dark);
+    border: 1px solid rgba(27, 28, 26, 0.16);
+    color: var(--admin-charcoal);
+}

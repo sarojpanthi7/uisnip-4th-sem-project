@@ -72,7 +72,7 @@
     padding: 12px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
 }
 
 .admin-user-info {
@@ -113,18 +113,37 @@
     color: var(--admin-text-muted);
 }
 
+.admin-user-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-top: 10px;
+    border-top: 1px solid var(--admin-border);
+}
+
+.admin-user-action,
 .admin-logout {
     display: flex;
     align-items: center;
     gap: 8px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
     color: var(--admin-text-muted);
     text-decoration: none;
-    font-size: 14px;
-    padding-top: 12px;
-    border-top: 1px solid var(--admin-border);
-    transition: color 0.2s;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.2s, color 0.2s;
 }
 
+.admin-user-action:hover,
 .admin-logout:hover {
-    color: var(--admin-text);
+    background-color: var(--admin-surface);
+    color: var(--admin-charcoal);
 }

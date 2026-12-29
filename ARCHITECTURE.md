@@ -43,7 +43,7 @@ UISNIP is a dynamic UI component library, live playground, and interactive list 
     - `sidebar.css`
     - `forms.css`
   - `js/`
-    - `api.js` — Admin API client with Bearer token auth & session guard
+    - `api.js` — Admin API client with Bearer token auth, session guard, and Change Password modal
     - `components.js` — Component list table, filters, featured toggle, delete
     - `component-editor.js` — Two-way synced HTML/CSS editor & live preview
     - `categories.js` — Category management controller
@@ -61,6 +61,7 @@ UISNIP is a dynamic UI component library, live playground, and interactive list 
       - `public/index.js` — Read-only public component/category routes and like endpoint
       - `admin/index.js` — Admin login (`POST /api/admin/login`), `requireAdminAuth` HMAC token check, and CRUD routes
     - `utils/`
+      - `password.js` — Salted `scrypt` password hashing & verification
       - `slug.js` — URL slug generator
   - `database/`
     - `schema.sql` — PostgreSQL table definitions (`categories`, `components`, `admins`)
