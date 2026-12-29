@@ -39,6 +39,42 @@ document.addEventListener('DOMContentLoaded', async () => {
     const toastText = document.getElementById('admin-toast-text');
 
     let existingComponent = null;
+    let allCategories = [];
+
+    const TEMPLATES = {
+        button: {
+            categorySlug: 'buttons',
+            name: 'Primary Button',
+            desc: 'A clean modern button with smooth hover elevation.',
+            tags: 'Pure HTML & CSS, Responsive',
+            html: `<button class="uisnip-btn">\n  <span class="btn-text">Get Started</span>\n  <span class="material-symbols-outlined">arrow_forward</span>\n</button>`,
+            css: `.uisnip-btn {\n  background-color: #1b1c1a;\n  color: #ffffff;\n  border: none;\n  border-radius: 8px;\n  padding: 12px 32px;\n  font-size: 14px;\n  font-weight: 600;\n  display: inline-flex;\n  align-items: center;\n  gap: 8px;\n  cursor: pointer;\n  transition: all 0.25s ease;\n}\n\n.uisnip-btn:hover {\n  transform: translateY(-2px);\n  box-shadow: 0 6px 20px rgba(0,0,0,0.15);\n}`
+        },
+        ul: {
+            categorySlug: 'lists',
+            name: 'Clean Bullet List',
+            desc: 'Semantic unordered bullet list with styled disc markers.',
+            tags: 'Pure HTML & CSS, Lists, UL',
+            html: `<ul class="uisnip-list">\n  <li>Modular HTML &amp; CSS snippets</li>\n  <li>Copy-paste ready with zero bloat</li>\n  <li>Customizable spacing and markers</li>\n</ul>`,
+            css: `.uisnip-list {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  margin: 0;\n  padding-left: 22px;\n  font-size: 15px;\n  line-height: 1.5;\n  color: #1b1c1a;\n  list-style-type: disc;\n}\n\n.uisnip-list li::marker {\n  color: #1b1c1a;\n  font-weight: 600;\n}`
+        },
+        ol: {
+            categorySlug: 'lists',
+            name: 'Numbered Step List',
+            desc: 'Ordered list with clean numeric step markers.',
+            tags: 'Pure HTML & CSS, Lists, OL',
+            html: `<ol class="uisnip-list">\n  <li>Select a component variety</li>\n  <li>Customize colors and spacing</li>\n  <li>Copy clean HTML and CSS</li>\n</ol>`,
+            css: `.uisnip-list {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  margin: 0;\n  padding-left: 22px;\n  font-size: 15px;\n  line-height: 1.5;\n  color: #1b1c1a;\n  list-style-type: decimal;\n}\n\n.uisnip-list li::marker {\n  color: #1b1c1a;\n  font-weight: 700;\n}`
+        },
+        dl: {
+            categorySlug: 'lists',
+            name: 'Description List (DL)',
+            desc: 'Semantic description list with <dl>, <dt> terms, and <dd> details.',
+            tags: 'Pure HTML & CSS, Lists, DL',
+            html: `<dl class="uisnip-dl">\n  <dt>Modular Snippets</dt>\n  <dd>Pure HTML and CSS components ready to paste.</dd>\n  <dt>Zero Dependencies</dt>\n  <dd>No runtime overhead or external packages needed.</dd>\n</dl>`,
+            css: `.uisnip-dl {\n  display: flex;\n  flex-direction: column;\n  margin: 0;\n  padding-left: 0;\n  font-size: 15px;\n  line-height: 1.5;\n  color: #1b1c1a;\n}\n\n.uisnip-dl dt {\n  font-weight: 700;\n  color: #1b1c1a;\n}\n\n.uisnip-dl dd {\n  margin: 2px 0 12px 0;\n  opacity: 0.78;\n}\n\n.uisnip-dl dd:last-child {\n  margin-bottom: 0;\n}`
+        }
+    };
 
     function showToast(message) {
         if (!toast) return;
@@ -161,9 +197,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     async function init() {
         try {
             const catRes = await UISNIP_ADMIN_API.getAdminCategories();
-            const categories = catRes.data || [];
+            allCategories = catRes.data || [];
 
-            categorySelect.innerHTML = categories.map(c =>
+            categorySelect.innerHTML = allCategories.map(c =>
                 `<option value="${c.id}">${c.name}</option>`
             ).join('');
 
@@ -249,8 +285,33 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function applyAppearanceToCss() {
+        const trimmedHtml = htmlTextarea.value.trim();
+        const isList = /^<(ul|ol|dl)\b/i.test(trimmedHtml);
         const variant = pgVariant ? pgVariant.value : 'Filled';
         const color = normalizeHex(pgColor ? pgColor.value : '#1b1c1a');
+
+        if (isList) {
+            if (/^<dl\b/i.test(trimmedHtml) && /\bdt\s*\{/i.test(cssTextarea.value)) {
+                cssTextarea.value = cssTextarea.value.replace(
+                    /(\bdt\s*\{[\s\S]*?color\s*:\s*)([^;\n]+)(;)/i,
+                    `$1${color}$3`
+                );
+            } else if (/::before/.test(cssTextarea.value)) {
+                cssTextarea.value = cssTextarea.value.replace(
+                    /(::before\s*\{[\s\S]*?color\s*:\s*)([^;\n]+)(;)/i,
+                    `$1${color}$3`
+                );
+            } else if (/::marker/.test(cssTextarea.value)) {
+                cssTextarea.value = cssTextarea.value.replace(
+                    /(::marker\s*\{[\s\S]*?color\s*:\s*)([^;\n]+)(;)/i,
+                    `$1${color}$3`
+                );
+            } else {
+                updateFirstCssRule({ 'color': color });
+            }
+            renderPreview();
+            return;
+        }
 
         if (variant === 'Outline') {
             updateFirstCssRule({
@@ -298,6 +359,30 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (pgPadX) pgPadX.addEventListener('input', applyPaddingToCss);
     if (pgPadY) pgPadY.addEventListener('input', applyPaddingToCss);
 
+    // Quick Template Presets
+    document.querySelectorAll('.btn-template-preset[data-template]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-template');
+            const tpl = TEMPLATES[key];
+            if (!tpl) return;
+
+            htmlTextarea.value = tpl.html;
+            cssTextarea.value = tpl.css;
+            if (!nameInput.value.trim()) nameInput.value = tpl.name;
+            if (!descInput.value.trim()) descInput.value = tpl.desc;
+            if (tagsInput) tagsInput.value = tpl.tags;
+
+            const matchingCat = allCategories.find(c => c.slug === tpl.categorySlug);
+            if (matchingCat && categorySelect) {
+                categorySelect.value = matchingCat.id;
+            }
+
+            syncCodeToPlayground();
+            renderPreview();
+            showToast(`Loaded ${tpl.name} template`);
+        });
+    });
+
     // 5. Save & Publish Handling
     async function saveComponent(targetStatus) {
         const name = nameInput.value.trim();
@@ -321,16 +406,31 @@ document.addEventListener('DOMContentLoaded', async () => {
         const rawTags = tagsInput.value.trim();
         const tags = rawTags ? rawTags.split(',').map(t => t.trim()) : ['Pure HTML & CSS'];
 
+        const isDl = /^<dl\b/i.test(htmlCode);
+        const isList = /^<(ul|ol|dl)\b/i.test(htmlCode);
         const variables = {
-            controls: [
-                { id: 'text', type: 'text', label: 'Content Text', default: pgText ? pgText.value : 'Get Started' },
-                { id: 'variant', type: 'select', label: 'Variant', options: ['Filled', 'Outline', 'Ghost'], default: pgVariant ? pgVariant.value : 'Filled' },
-                { id: 'size', type: 'select', label: 'Size', options: ['Small', 'Medium', 'Large'], default: 'Medium' },
-                { id: 'radius', type: 'slider', label: 'Border Radius', min: 0, max: 32, unit: 'px', default: pgRadius ? parseInt(pgRadius.value, 10) : 8 },
-                { id: 'padX', type: 'slider', label: 'Padding X', min: 4, max: 64, unit: 'px', default: pgPadX ? parseInt(pgPadX.value, 10) : 32 },
-                { id: 'padY', type: 'slider', label: 'Padding Y', min: 2, max: 32, unit: 'px', default: pgPadY ? parseInt(pgPadY.value, 10) : 12 },
-                { id: 'bgColor', type: 'color', label: 'Color Accent', options: ['#1b1c1a', '#7c3aed', '#059669', '#2563eb', '#ff9a3c'], default: pgColor ? pgColor.value : '#1b1c1a' }
-            ]
+            controls: isDl
+                ? [
+                    { id: 'dlLayout', type: 'select', label: 'DL Style', options: ['Stacked', '2-Col Grid', 'Accent Bar'], default: 'Stacked' },
+                    { id: 'fontSize', type: 'slider', label: 'Font Size', min: 12, max: 22, unit: 'px', default: 15 },
+                    { id: 'bgColor', type: 'color', label: 'Term Color', options: ['#1b1c1a', '#715090', '#b4136d', '#059669', '#2563eb'], default: pgColor ? pgColor.value : '#1b1c1a' }
+                  ]
+                : isList
+                ? [
+                    { id: 'listType', type: 'select', label: 'List Type', options: ['UL', 'OL', 'Dashed'], default: /^<ol\b/i.test(htmlCode) ? 'OL' : 'UL' },
+                    { id: 'fontSize', type: 'slider', label: 'Font Size', min: 12, max: 22, unit: 'px', default: 15 },
+                    { id: 'gap', type: 'slider', label: 'Item Spacing', min: 4, max: 24, unit: 'px', default: 10 },
+                    { id: 'bgColor', type: 'color', label: 'Marker Color', options: ['#1b1c1a', '#715090', '#b4136d', '#059669', '#2563eb'], default: pgColor ? pgColor.value : '#1b1c1a' }
+                  ]
+                : [
+                    { id: 'text', type: 'text', label: 'Content Text', default: pgText ? pgText.value : 'Get Started' },
+                    { id: 'variant', type: 'select', label: 'Variant', options: ['Filled', 'Outline', 'Ghost'], default: pgVariant ? pgVariant.value : 'Filled' },
+                    { id: 'size', type: 'select', label: 'Size', options: ['Small', 'Medium', 'Large'], default: 'Medium' },
+                    { id: 'radius', type: 'slider', label: 'Border Radius', min: 0, max: 32, unit: 'px', default: pgRadius ? parseInt(pgRadius.value, 10) : 8 },
+                    { id: 'padX', type: 'slider', label: 'Padding X', min: 4, max: 64, unit: 'px', default: pgPadX ? parseInt(pgPadX.value, 10) : 32 },
+                    { id: 'padY', type: 'slider', label: 'Padding Y', min: 2, max: 32, unit: 'px', default: pgPadY ? parseInt(pgPadY.value, 10) : 12 },
+                    { id: 'bgColor', type: 'color', label: 'Color Accent', options: ['#1b1c1a', '#7c3aed', '#059669', '#2563eb', '#ff9a3c'], default: pgColor ? pgColor.value : '#1b1c1a' }
+                  ]
         };
 
         const payload = {

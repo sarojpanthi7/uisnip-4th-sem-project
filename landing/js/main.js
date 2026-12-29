@@ -37,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // 3. Load Community Favorites dynamically from PostgreSQL API
+    // 3. Load Actual Uploaded Components dynamically from PostgreSQL API
     const favoritesGrid = document.getElementById('community-favorites-grid');
     const favoritesStyles = document.getElementById('favorites-injected-styles');
 
@@ -53,14 +53,14 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!favoritesGrid || !window.UISNIP_API) return;
 
         try {
-            const res = await window.UISNIP_API.getComponents({ featured: 'true' });
+            const res = await window.UISNIP_API.getComponents({ limit: 6 });
             const items = res.data || [];
 
             if (items.length === 0) {
                 favoritesGrid.innerHTML = `
                     <div class="component-card" style="text-align: center; padding: 48px 24px;">
-                        <h4 class="component-title">No Community Favorites Selected</h4>
-                        <p class="component-desc">Feature components from the Admin Panel or browse all available snippets in the catalog.</p>
+                        <h4 class="component-title">No Published Components Yet</h4>
+                        <p class="component-desc">Upload components from the Admin Panel and they will appear here automatically.</p>
                         <a href="components.html" class="btn-secondary favorite-card-link">EXPLORE CATALOG</a>
                     </div>
                 `;
@@ -80,6 +80,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const compName = escapeText(comp.name);
                 const compDesc = escapeText(comp.description || 'Modular HTML and CSS snippet ready for your project.');
                 const likes = Number(comp.likes) || 0;
+                const featuredBadge = comp.is_featured
+                    ? `<span style="display:inline-flex; align-items:center; gap:3px; font-size:10px; font-weight:700; color:var(--color-charcoal); background:rgba(27,28,26,0.06); padding:3px 8px; border-radius:9999px;"><span class="material-symbols-outlined" style="font-size:12px;">star</span> Featured</span>`
+                    : '';
 
                 return `
                     <div class="component-card ${variantClass}">
@@ -89,7 +92,10 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                         </a>
                         <div class="favorite-card-meta">
-                            <span class="favorite-cat-pill">${categoryName}</span>
+                            <div style="display:flex; align-items:center; gap:6px;">
+                                <span class="favorite-cat-pill">${categoryName}</span>
+                                ${featuredBadge}
+                            </div>
                             <span class="favorite-likes">
                                 <span class="material-symbols-outlined" style="font-size: 14px; color: var(--color-tertiary);">favorite</span>
                                 ${likes}
@@ -107,7 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Failed to load community favorites:', err);
             favoritesGrid.innerHTML = `
                 <div class="component-card" style="text-align: center; padding: 48px 24px;">
-                    <h4 class="component-title">Unable to Load Favorites</h4>
+                    <h4 class="component-title">Unable to Load Components</h4>
                     <p class="component-desc">Ensure the UISNIP backend server is running, or browse the component library directly.</p>
                     <a href="components.html" class="btn-secondary favorite-card-link">BROWSE COMPONENTS</a>
                 </div>

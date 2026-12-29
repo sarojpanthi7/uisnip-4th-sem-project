@@ -296,6 +296,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         controlsContainer.innerHTML = '';
 
         // Extract controls schema
+        const trimmedInitHtml = (currentComponent.html_code || '').trim();
+        const isDlComponent = /^<dl\b/i.test(trimmedInitHtml);
+        const isListComponent = /^<(ul|ol|dl)\b/i.test(trimmedInitHtml) || currentComponent.category_slug === 'lists';
         let controls = [];
         if (currentComponent.variables && currentComponent.variables.controls && Array.isArray(currentComponent.variables.controls)) {
             controls = currentComponent.variables.controls;
@@ -303,15 +306,28 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Fallback default controls if empty
         if (controls.length === 0) {
-            controls = [
-                { id: 'text', type: 'text', label: 'Content Text', default: 'Get Started' },
-                { id: 'variant', type: 'select', label: 'Variant', options: ['Filled', 'Outline', 'Ghost'], default: 'Filled' },
-                { id: 'size', type: 'select', label: 'Size', options: ['Small', 'Medium', 'Large'], default: 'Medium' },
-                { id: 'radius', type: 'slider', label: 'Border Radius', min: 0, max: 24, unit: 'px', default: 8 },
-                { id: 'padX', type: 'slider', label: 'Padding X', min: 8, max: 48, unit: 'px', default: 32 },
-                { id: 'padY', type: 'slider', label: 'Padding Y', min: 4, max: 24, unit: 'px', default: 12 },
-                { id: 'bgColor', type: 'color', label: 'Color Theme', options: ['#1b1c1a', '#7c3aed', '#059669', '#00d4ff', '#ff9a3c', '#4b444f'], default: '#1b1c1a' }
-            ];
+            controls = isDlComponent
+                ? [
+                    { id: 'dlLayout', type: 'select', label: 'DL Style', options: ['Stacked', '2-Col Grid', 'Accent Bar'], default: 'Stacked' },
+                    { id: 'fontSize', type: 'slider', label: 'Font Size', min: 12, max: 22, unit: 'px', default: 15 },
+                    { id: 'bgColor', type: 'color', label: 'Term Color', options: ['#1b1c1a', '#715090', '#b4136d', '#059669', '#2563eb'], default: '#1b1c1a' }
+                  ]
+                : isListComponent
+                ? [
+                    { id: 'listType', type: 'select', label: 'List Type', options: ['UL', 'OL', 'Dashed'], default: /^<ol\b/i.test(trimmedInitHtml) ? 'OL' : 'UL' },
+                    { id: 'fontSize', type: 'slider', label: 'Font Size', min: 12, max: 22, unit: 'px', default: 15 },
+                    { id: 'gap', type: 'slider', label: 'Item Spacing', min: 4, max: 24, unit: 'px', default: 10 },
+                    { id: 'bgColor', type: 'color', label: 'Marker Color', options: ['#1b1c1a', '#715090', '#b4136d', '#059669', '#2563eb'], default: '#1b1c1a' }
+                  ]
+                : [
+                    { id: 'text', type: 'text', label: 'Content Text', default: 'Get Started' },
+                    { id: 'variant', type: 'select', label: 'Variant', options: ['Filled', 'Outline', 'Ghost'], default: 'Filled' },
+                    { id: 'size', type: 'select', label: 'Size', options: ['Small', 'Medium', 'Large'], default: 'Medium' },
+                    { id: 'radius', type: 'slider', label: 'Border Radius', min: 0, max: 24, unit: 'px', default: 8 },
+                    { id: 'padX', type: 'slider', label: 'Padding X', min: 8, max: 48, unit: 'px', default: 32 },
+                    { id: 'padY', type: 'slider', label: 'Padding Y', min: 4, max: 24, unit: 'px', default: 12 },
+                    { id: 'bgColor', type: 'color', label: 'Color Theme', options: ['#1b1c1a', '#7c3aed', '#059669', '#00d4ff', '#ff9a3c', '#4b444f'], default: '#1b1c1a' }
+                  ];
         }
 
         // Initialize state
@@ -433,25 +449,34 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Render fresh HTML template
         let htmlMarkup = currentComponent.html_code;
+        const isDlComponent = /^<dl\b/i.test(htmlMarkup.trim());
+        const isListComponent = /^<(ul|ol|dl)\b/i.test(htmlMarkup.trim()) || currentComponent.category_slug === 'lists';
+
+        if (isListComponent && currentState.listType) {
+            const targetTag = currentState.listType === 'OL' ? 'ol' : 'ul';
+            htmlMarkup = htmlMarkup
+                .replace(/^<(ul|ol)\b/i, `<${targetTag}`)
+                .replace(/<\/(ul|ol)>\s*$/i, `</${targetTag}>`);
+        }
 
         // If text variable present, update relevant text inside markup
         if (currentState.text) {
             // Replace inside button text or title
             htmlMarkup = htmlMarkup.replace(
                 /(<span class="btn-text">)([^<]*)(<\/span>)/g,
-                `$1${currentState.text}$3`
+                (m, open, _old, close) => `${open}${currentState.text}${close}`
             );
             htmlMarkup = htmlMarkup.replace(
                 /(<h3 class="card-title">)([^<]*)(<\/h3>)/g,
-                `$1${currentState.text}$3`
+                (m, open, _old, close) => `${open}${currentState.text}${close}`
             );
             htmlMarkup = htmlMarkup.replace(
                 /(<div class="stepper-text">)([^<]*)(<\/div>)/g,
-                `$1${currentState.text}$3`
+                (m, open, _old, close) => `${open}${currentState.text}${close}`
             );
             htmlMarkup = htmlMarkup.replace(
                 /(<label class="uisnip-input-label">)([^<]*)(<\/label>)/g,
-                `$1${currentState.text}$3`
+                (m, open, _old, close) => `${open}${currentState.text}${close}`
             );
         }
 
@@ -459,77 +484,138 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Find primary element to apply styles
         const targetElement = demoContainer.firstElementChild;
-        if (targetElement) {
-            // Apply Sliders
-            if (currentState.radius !== undefined) {
-                targetElement.style.borderRadius = `${currentState.radius}px`;
-            }
-            if (currentState.padX !== undefined && currentState.padY !== undefined) {
-                targetElement.style.padding = `${currentState.padY}px ${currentState.padX}px`;
-            } else if (currentState.padX !== undefined) {
-                targetElement.style.paddingLeft = `${currentState.padX}px`;
-                targetElement.style.paddingRight = `${currentState.padX}px`;
-            } else if (currentState.padY !== undefined) {
-                targetElement.style.paddingTop = `${currentState.padY}px`;
-                targetElement.style.paddingBottom = `${currentState.padY}px`;
-            }
+        let customizedCss = currentComponent.css_code;
 
-            // Apply Size
-            if (currentState.size) {
-                if (currentState.size === 'Small') {
-                    targetElement.style.fontSize = '12px';
-                    targetElement.style.transform = 'scale(0.9)';
-                } else if (currentState.size === 'Medium') {
-                    targetElement.style.fontSize = '14px';
-                    targetElement.style.transform = 'scale(1)';
-                } else if (currentState.size === 'Large') {
-                    targetElement.style.fontSize = '18px';
-                    targetElement.style.transform = 'scale(1.1)';
+        if (isDlComponent) {
+            const termColor = currentState.bgColor || '#1b1c1a';
+            const fontSize = currentState.fontSize || 15;
+            if (currentState.dlLayout === '2-Col Grid') {
+                customizedCss = `.uisnip-dl {\n  display: grid;\n  grid-template-columns: minmax(130px, auto) 1fr;\n  gap: 10px 20px;\n  margin: 0;\n  font-size: ${fontSize}px;\n  line-height: 1.5;\n  color: #1b1c1a;\n}\n\n.uisnip-dl dt {\n  font-weight: 700;\n  color: ${termColor};\n}\n\n.uisnip-dl dd {\n  margin: 0;\n  opacity: 0.78;\n}`;
+            } else if (currentState.dlLayout === 'Accent Bar') {
+                customizedCss = `.uisnip-dl {\n  display: flex;\n  flex-direction: column;\n  margin: 0;\n  font-size: ${fontSize}px;\n  line-height: 1.5;\n  color: #1b1c1a;\n}\n\n.uisnip-dl dt {\n  font-weight: 700;\n  color: ${termColor};\n  border-left: 3px solid ${termColor};\n  padding-left: 12px;\n}\n\n.uisnip-dl dd {\n  margin: 2px 0 12px 0;\n  border-left: 3px solid ${termColor};\n  padding-left: 12px;\n  opacity: 0.78;\n}\n\n.uisnip-dl dd:last-child {\n  margin-bottom: 0;\n}`;
+            } else {
+                customizedCss = customizedCss
+                    .replace(/font-size:\s*[^;]+;/g, `font-size: ${fontSize}px;`)
+                    .replace(/(\bdt\s*\{[\s\S]*?color\s*:\s*)([^;\n]+)(;)/i, `$1${termColor}$3`);
+            }
+            dynamicStyleTag.textContent = customizedCss;
+        } else if (isListComponent) {
+            if (targetElement) {
+                if (currentState.fontSize !== undefined) targetElement.style.fontSize = `${currentState.fontSize}px`;
+                if (currentState.gap !== undefined) targetElement.style.gap = `${currentState.gap}px`;
+                if (currentState.listType === 'Dashed') {
+                    targetElement.style.listStyleType = 'none';
+                    targetElement.style.paddingLeft = '0';
+                } else if (currentState.listType === 'OL') {
+                    targetElement.style.listStyleType = 'decimal';
+                    targetElement.style.paddingLeft = '22px';
+                } else if (currentState.listType === 'UL') {
+                    targetElement.style.listStyleType = 'disc';
+                    targetElement.style.paddingLeft = '22px';
                 }
             }
 
-            // Apply Color & Variant
-            const color = currentState.bgColor || '#1b1c1a';
-            const variant = currentState.variant || 'Filled';
-
-            if (variant === 'Filled') {
-                targetElement.style.backgroundColor = color;
-                targetElement.style.borderColor = 'transparent';
-                // Adjust text contrast
-                targetElement.style.color = (color === '#ffffff' || color === '#fff') ? '#111827' : '#ffffff';
-            } else if (variant === 'Outline') {
-                targetElement.style.backgroundColor = 'transparent';
-                targetElement.style.borderColor = color;
-                targetElement.style.borderWidth = '2px';
-                targetElement.style.borderStyle = 'solid';
-                targetElement.style.color = color;
-            } else if (variant === 'Ghost') {
-                targetElement.style.backgroundColor = 'transparent';
-                targetElement.style.border = 'none';
-                targetElement.style.color = color;
+            if (currentState.fontSize !== undefined) {
+                customizedCss = customizedCss.replace(/font-size:\s*[^;]+;/g, `font-size: ${currentState.fontSize}px;`);
             }
-        }
+            if (currentState.gap !== undefined) {
+                customizedCss = customizedCss.replace(/gap:\s*[^;]+;/g, `gap: ${currentState.gap}px;`);
+            }
+            if (currentState.listType === 'Dashed') {
+                customizedCss = customizedCss
+                    .replace(/list-style-type:\s*[^;]+;/g, 'list-style-type: none;')
+                    .replace(/padding-left:\s*[^;]+;/g, 'padding-left: 0;');
+                if (!/::before/.test(customizedCss)) {
+                    customizedCss += `\n\n.uisnip-list li {\n  position: relative;\n  padding-left: 20px;\n}\n\n.uisnip-list li::before {\n  content: "—";\n  position: absolute;\n  left: 0;\n  color: ${currentState.bgColor || '#1b1c1a'};\n  font-weight: 700;\n}`;
+                }
+            } else if (currentState.listType === 'OL' || currentState.listType === 'UL') {
+                const listTypeVal = currentState.listType === 'OL' ? 'decimal' : 'disc';
+                customizedCss = customizedCss
+                    .replace(/list-style-type:\s*[^;]+;/g, `list-style-type: ${listTypeVal};`)
+                    .replace(/padding-left:\s*0\s*;/g, 'padding-left: 22px;')
+                    .replace(/\n*[^{}\n]*::before\s*\{[^}]*\}/g, '');
+                if (currentState.bgColor) {
+                    if (/::marker/.test(customizedCss)) {
+                        customizedCss = customizedCss.replace(/::marker\s*\{[^}]*\}/g, `::marker {\n  color: ${currentState.bgColor};\n  font-weight: 600;\n}`);
+                    } else {
+                        customizedCss += `\n\n.uisnip-list li::marker {\n  color: ${currentState.bgColor};\n  font-weight: 600;\n}`;
+                    }
+                }
+            }
+            if (currentState.bgColor && /::before/.test(customizedCss)) {
+                customizedCss = customizedCss.replace(/::before\s*\{([\s\S]*?)color:\s*[^;]+;/g, `::before {$1color: ${currentState.bgColor};`);
+            }
+            dynamicStyleTag.textContent = customizedCss;
+        } else {
+            if (targetElement) {
+                // Apply Sliders
+                if (currentState.radius !== undefined) {
+                    targetElement.style.borderRadius = `${currentState.radius}px`;
+                }
+                if (currentState.padX !== undefined && currentState.padY !== undefined) {
+                    targetElement.style.padding = `${currentState.padY}px ${currentState.padX}px`;
+                } else if (currentState.padX !== undefined) {
+                    targetElement.style.paddingLeft = `${currentState.padX}px`;
+                    targetElement.style.paddingRight = `${currentState.padX}px`;
+                } else if (currentState.padY !== undefined) {
+                    targetElement.style.paddingTop = `${currentState.padY}px`;
+                    targetElement.style.paddingBottom = `${currentState.padY}px`;
+                }
 
-        // Generate Customized CSS String
-        let customizedCss = currentComponent.css_code;
-        if (currentState.radius !== undefined) {
-            customizedCss = customizedCss.replace(/border-radius:\s*[^;]+;/g, `border-radius: ${currentState.radius}px;`);
-        }
-        if (currentState.padX !== undefined && currentState.padY !== undefined) {
-            customizedCss = customizedCss.replace(/padding:\s*[^;]+;/g, `padding: ${currentState.padY}px ${currentState.padX}px;`);
-        }
-        if (currentState.bgColor) {
-            if (currentState.variant === 'Outline') {
-                customizedCss = customizedCss
-                    .replace(/background(-color)?:\s*[^;]+;/g, `background-color: transparent;\n  border: 2px solid ${currentState.bgColor};`)
-                    .replace(/color:\s*[^;]+;/g, `color: ${currentState.bgColor};`);
-            } else if (currentState.variant === 'Ghost') {
-                customizedCss = customizedCss
-                    .replace(/background(-color)?:\s*[^;]+;/g, `background-color: transparent;\n  border: none;`)
-                    .replace(/color:\s*[^;]+;/g, `color: ${currentState.bgColor};`);
-            } else {
-                customizedCss = customizedCss
-                    .replace(/background(-color)?:\s*[^;]+;/g, `background-color: ${currentState.bgColor};`);
+                // Apply Size
+                if (currentState.size) {
+                    if (currentState.size === 'Small') {
+                        targetElement.style.fontSize = '12px';
+                        targetElement.style.transform = 'scale(0.9)';
+                    } else if (currentState.size === 'Medium') {
+                        targetElement.style.fontSize = '14px';
+                        targetElement.style.transform = 'scale(1)';
+                    } else if (currentState.size === 'Large') {
+                        targetElement.style.fontSize = '18px';
+                        targetElement.style.transform = 'scale(1.1)';
+                    }
+                }
+
+                // Apply Color & Variant
+                const color = currentState.bgColor || '#1b1c1a';
+                const variant = currentState.variant || 'Filled';
+
+                if (variant === 'Filled') {
+                    targetElement.style.backgroundColor = color;
+                    targetElement.style.borderColor = 'transparent';
+                    targetElement.style.color = (color === '#ffffff' || color === '#fff') ? '#111827' : '#ffffff';
+                } else if (variant === 'Outline') {
+                    targetElement.style.backgroundColor = 'transparent';
+                    targetElement.style.borderColor = color;
+                    targetElement.style.borderWidth = '2px';
+                    targetElement.style.borderStyle = 'solid';
+                    targetElement.style.color = color;
+                } else if (variant === 'Ghost') {
+                    targetElement.style.backgroundColor = 'transparent';
+                    targetElement.style.border = 'none';
+                    targetElement.style.color = color;
+                }
+            }
+
+            if (currentState.radius !== undefined) {
+                customizedCss = customizedCss.replace(/border-radius:\s*[^;]+;/g, `border-radius: ${currentState.radius}px;`);
+            }
+            if (currentState.padX !== undefined && currentState.padY !== undefined) {
+                customizedCss = customizedCss.replace(/padding:\s*[^;]+;/g, `padding: ${currentState.padY}px ${currentState.padX}px;`);
+            }
+            if (currentState.bgColor) {
+                if (currentState.variant === 'Outline') {
+                    customizedCss = customizedCss
+                        .replace(/background(-color)?:\s*[^;]+;/g, `background-color: transparent;\n  border: 2px solid ${currentState.bgColor};`)
+                        .replace(/color:\s*[^;]+;/g, `color: ${currentState.bgColor};`);
+                } else if (currentState.variant === 'Ghost') {
+                    customizedCss = customizedCss
+                        .replace(/background(-color)?:\s*[^;]+;/g, `background-color: transparent;\n  border: none;`)
+                        .replace(/color:\s*[^;]+;/g, `color: ${currentState.bgColor};`);
+                } else {
+                    customizedCss = customizedCss
+                        .replace(/background(-color)?:\s*[^;]+;/g, `background-color: ${currentState.bgColor};`);
+                }
             }
         }
 

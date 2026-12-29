@@ -238,9 +238,18 @@
 
                     <!-- Component Code -->
                     <section>
-                        <div class="admin-card-header" style="margin-bottom: 16px;">
-                            <div class="admin-card-badge">2</div>
-                            Component Code (HTML &amp; CSS)
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+                            <div class="admin-card-header" style="margin-bottom: 0;">
+                                <div class="admin-card-badge">2</div>
+                                Component Code (HTML &amp; CSS)
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                                <span style="font-size: 12px; color: var(--admin-text-muted); font-weight: 500;">Quick Templates:</span>
+                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="button" style="padding: 5px 12px; font-size: 12px;">Button</button>
+                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="ul" style="padding: 5px 12px; font-size: 12px;">UL List</button>
+                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="ol" style="padding: 5px 12px; font-size: 12px;">OL List</button>
+                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="dl" style="padding: 5px 12px; font-size: 12px;">DL List</button>
+                            </div>
                         </div>
                         <div style="display: flex; flex-direction: column; gap: 20px;">
                             <div class="code-editor-box">

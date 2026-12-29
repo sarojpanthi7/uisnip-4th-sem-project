@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <title>List Builder - UISNIP Components</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <link href="css/variables.css" rel="stylesheet">
+    <link href="css/main.css" rel="stylesheet">
+    <link href="css/navbar.css" rel="stylesheet">
+    <link href="css/component-detail.css" rel="stylesheet">
+
+    <style id="dynamic-list-style"></style>
+    <style>
+        .list-sidebar-left {
+            width: 310px;
+        }
+        @media (min-width: 1024px) {
+            .list-sidebar-left {
+                display: block;
+            }
+        }
+        .list-add-row {
+            display: flex;
+            gap: 8px;
+        }
+        .list-add-btn {
+            background: var(--color-charcoal);
+            color: #fff;
+            border-radius: 8px;
+            padding: 0 14px;
+            font-size: 13px;
+            font-weight: 600;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .list-add-btn:hover {
+            opacity: 0.9;
+        }
+        .list-items-editor {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .list-item-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: #fff;
+            border: 1px solid rgba(27, 28, 26, 0.1);
+            border-radius: 8px;
+            padding: 6px 8px;
+        }
+        .list-item-input {
+            flex: 1;
+            min-width: 0;
+            font-size: 13px;
+            color: var(--color-charcoal);
+            background: transparent;
+            border: none;
+            outline: none;
+        }
+        .list-item-action {
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(27, 28, 26, 0.55);
+            transition: all 0.15s;
+        }
+        .list-item-action:hover {
+            background: rgba(27, 28, 26, 0.06);
+            color: var(--color-charcoal);
+        }
+        .list-item-action.delete:hover {
+            background: #fef2f2;
+            color: var(--color-error);
+        }
+        .bulk-textarea {
+            width: 100%;
+            min-height: 92px;
+            background: #fff;
+            border: 1px solid rgba(27, 28, 26, 0.12);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-family: inherit;
+            color: var(--color-charcoal);
+            resize: vertical;
+            outline: none;
+        }
+        .bulk-textarea:focus {
+            border-color: var(--color-charcoal);
+        }
+        .custom-color-input {
+            opacity: 0;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            cursor: pointer;
+        }
+        .color-swatch {
+            position: relative;
+            overflow: hidden;
+        }
+        .toast-notify {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: #1b1c1a;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 10000;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+        }
+        .toast-notify.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <div class="top-bar-inner container">
+            <div class="top-bar-left">
+                <span>Made for Faster Frontend Development</span>
+            </div>
+            <div class="top-bar-right">
+                <a class="top-bar-link" href="login.html">
+                    <span class="material-symbols-outlined">lock</span> Admin Login
+                </a>
+                <span class="top-bar-divider"></span>
+                <span class="top-bar-link" style="pointer-events: none;">
+                    <span class="material-symbols-outlined">mail</span> help@uisnip.com
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <header class="main-header">
+        <div class="header-inner container">
+            <div class="header-left">
+                <a class="logo-link group" href="index.html">
+                    <div class="logo-icon-wrapper">
+                        <img alt="UISNIP Logo" class="logo-icon"
+                            src="https://lh3.googleusercontent.com/aida-public/AB6AXuBuAqN3BQcp-agMuM5nB_SK6qj0_D56iM0xOHPHC-pL83Y3Hj7ugw8_YlLZK6-0Vht7SeBQZUYcv6EQHHbjJRrX4cc79VqqvSN8XI4O88l4r2s22fN4yKweolenju5qP-IAeUhz0SI6UoviuY_UmrFuelMLom1FIqQJ_SQsDV_lTGK5HBbIs3KXKZJTP_0gYIoaZYeN79g5o-5TZJjtOIOgj916nZe-fKRoTyKctyJViYO42gMDfcAYjg">
+                    </div>
+                    <div class="logo-text-wrapper">
+                        <span class="logo-title">UISNIP</span>
+                        <span class="logo-subtitle">Engineering Excellence</span>
+                    </div>
+                </a>
+
+                <nav class="main-nav">
+                    <a class="nav-link" href="index.html">Home</a>
+                    <a class="nav-link" href="components.html">Component Library</a>
+                    <a class="nav-btn-highlight" href="lists.html">
+                        <span class="material-symbols-outlined">format_list_bulleted</span>
+                        List Builder
+                    </a>
+                </nav>
+            </div>
+
+            <div class="header-right">
+                <button class="btn-primary" onclick="window.location.href='components.html'">
+                    Browse Components
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Layout -->
+    <main class="app-layout">
+        <!-- Left Sidebar: List Items Editor -->
+        <aside class="sidebar sidebar-left list-sidebar-left">
+            <div class="sidebar-content">
+                <div>
+                    <div class="sidebar-nav-group-title" style="margin-bottom: 10px;">List Items</div>
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <div class="list-add-row">
+                            <input class="control-input" id="new-list-item-input" placeholder="Add a new item..." type="text">
+                            <button class="list-add-btn" id="btn-add-list-item" type="button">
+                                <span class="material-symbols-outlined" style="font-size:16px;">add</span> Add
+                            </button>
+                        </div>
+                        <input class="control-input" id="new-list-desc-input" placeholder="Description (<dd>)..." type="text" style="display: none;">
+                    </div>
+                </div>
+
+                <div class="list-items-editor" id="list-items-editor">
+                    <!-- Rendered dynamically -->
+                </div>
+
+                <div style="border-top: 1px solid rgba(27,28,26,0.08); padding-top: 18px;">
+                    <div class="sidebar-nav-group-title" style="margin-bottom: 8px;">Bulk Paste Lines</div>
+                    <p style="font-size: 12px; color: rgba(27,28,26,0.65); margin-bottom: 8px;">
+                        Paste lines below (use <code>Term: Description</code> for <code>&lt;dl&gt;</code>).
+                    </p>
+                    <textarea class="bulk-textarea" id="bulk-list-input" placeholder="- Fast setup: Copy and paste ready&#10;- Clean HTML &amp; CSS: Zero dependencies"></textarea>
+                    <button class="btn-action btn-action-secondary" id="btn-apply-bulk" type="button" style="margin-top: 8px; padding: 8px 12px; font-size: 13px;">
+                        <span class="material-symbols-outlined" style="font-size:16px;">playlist_add</span> Apply Lines to List
+                    </button>
+                </div>
+
+                <div class="sidebar-footer">
+                    <div class="sidebar-copyright">
+                        © 2026 UISNIP<br>All rights reserved.
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center Canvas: Preview + Code -->
+        <section class="main-content">
+            <nav class="breadcrumbs">
+                <span class="material-symbols-outlined" style="font-size: 16px;">home</span>
+                <span class="material-symbols-outlined" style="font-size: 16px;">chevron_right</span>
+                <a href="components.html" style="color:inherit; text-decoration:none;">Components</a>
+                <span class="material-symbols-outlined" style="font-size: 16px;">chevron_right</span>
+                <span class="active">List Builder</span>
+            </nav>
+
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Custom List Builder</h1>
+                    <p class="page-subtitle">Create unordered (<code>&lt;ul&gt;</code> — bullet, dash, or check), ordered (<code>&lt;ol&gt;</code>), or description (<code>&lt;dl&gt;/&lt;dt&gt;/&lt;dd&gt;</code>) listings and copy clean code or text.</p>
+                </div>
+            </div>
+
+            <div class="tag-list">
+                <div class="tag"><span class="material-symbols-outlined">format_list_bulleted</span> UL (Bullet / Dash / Check)</div>
+                <div class="tag"><span class="material-symbols-outlined">format_list_numbered</span> OL</div>
+                <div class="tag"><span class="material-symbols-outlined">notes</span> DL / DT / DD</div>
+                <div class="tag"><span class="material-symbols-outlined">content_copy</span> One-Click Copy</div>
+            </div>
+
+            <!-- Live Preview Area -->
+            <div class="preview-card">
+                <div class="preview-header">
+                    <span class="preview-title">Live Preview</span>
+                    <button class="btn-icon-sm bg-white" id="btn-reset-list" title="Reset defaults" style="font-size:12px; padding:4px 8px; width:auto; border:none; display:flex; align-items:center; gap:4px; color:#6b7280;">
+                        <span class="material-symbols-outlined" style="font-size:16px;">restart_alt</span> Reset
+                    </button>
+                </div>
+                <div class="preview-canvas" style="min-height: 260px; display:flex; align-items:center; justify-content:center; padding: 32px;">
+                    <div class="preview-glow"></div>
+                    <div class="demo-component" id="list-preview-container" style="width: 100%; max-width: 480px;">
+                        <!-- Live list rendered here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Code Tabs -->
+            <div class="code-card">
+                <div class="code-header">
+                    <div class="code-tabs">
+                        <button class="code-tab active" data-tab="html">HTML</button>
+                        <button class="code-tab" data-tab="css">CSS</button>
+                        <button class="code-tab" data-tab="text">Plain Text</button>
+                    </div>
+                    <button class="btn-icon-sm bg-white" style="border:none;" id="btn-copy-active-code" title="Copy active tab">
+                        <span class="material-symbols-outlined">content_copy</span>
+                    </button>
+                </div>
+                <div class="code-content" id="tab-html">
+                    <pre><code id="list-code-html"></code></pre>
+                </div>
+                <div class="code-content" id="tab-css" style="display: none;">
+                    <pre><code id="list-code-css"></code></pre>
+                </div>
+                <div class="code-content" id="tab-text" style="display: none;">
+                    <pre><code id="list-code-text"></code></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right Sidebar: List Style Controls -->
+        <aside class="sidebar sidebar-right">
+            <div class="playground-header">
+                <h3 class="playground-title">List Controls</h3>
+                <p class="playground-subtitle">Switch list types, markers, spacing, and colors in real time.</p>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">List Type</label>
+                <div class="control-toggle-group" id="ctrl-list-type">
+                    <button class="control-toggle active" data-type="ul">UL</button>
+                    <button class="control-toggle" data-type="ol">OL</button>
+                    <button class="control-toggle" data-type="dl">DL</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label" id="label-marker-style">Marker Variety</label>
+                <div class="control-toggle-group" id="ctrl-marker-style" style="flex-wrap: wrap; gap: 4px;">
+                    <!-- Populated dynamically per list type -->
+                </div>
+            </div>
+
+            <div class="control-group">
+                <label class="control-label">Layout Style</label>
+                <div class="control-toggle-group" id="ctrl-layout-style">
+                    <button class="control-toggle active" data-layout="plain">Plain</button>
+                    <button class="control-toggle" data-layout="card">Card</button>
+                    <button class="control-toggle" data-layout="divided">Divided</button>
+                </div>
+            </div>
+
+            <div class="control-group">
+                <div class="control-slider-header">
+                    <label class="control-label" style="margin:0;">Font Size</label>
+                    <span class="control-slider-value" id="val-font-size">15px</span>
+                </div>
+                <input class="control-slider" id="ctrl-font-size" min="12" max="22" type="range" value="15">
+            </div>
+
+            <div class="control-group">
+                <div class="control-slider-header">
+                    <label class="control-label" style="margin:0;">Item Spacing</label>
+                    <span class="control-slider-value" id="val-item-gap">10px</span>
+                </div>
+                <input class="control-slider" id="ctrl-item-gap" min="4" max="24" type="range" value="10">
+            </div>
+
+            <div class="control-group">
+                <div class="control-slider-header">
+                    <label class="control-label" style="margin:0;">Left Indent</label>
+                    <span class="control-slider-value" id="val-indent">20px</span>
+                </div>
+                <input class="control-slider" id="ctrl-indent" min="0" max="40" type="range" value="20">
+            </div>
+
+            <div class="control-group color-picker-group">
+                <label class="control-label">Marker Color</label>
+                <div class="color-swatches" id="ctrl-marker-colors">
+                    <button class="color-swatch active" data-color="#1b1c1a" style="background-color: #1b1c1a;"><span class="material-symbols-outlined">check</span></button>
+                    <button class="color-swatch" data-color="#715090" style="background-color: #715090;"><span class="material-symbols-outlined">check</span></button>
+                    <button class="color-swatch" data-color="#b4136d" style="background-color: #b4136d;"><span class="material-symbols-outlined">check</span></button>
+                    <button class="color-swatch" data-color="#f751a1" style="background-color: #f751a1;"><span class="material-symbols-outlined">check</span></button>
+                    <button class="color-swatch" data-color="#059669" style="background-color: #059669;"><span class="material-symbols-outlined">check</span></button>
+                    <button class="color-swatch" data-color="#2563eb" style="background-color: #2563eb;"><span class="material-symbols-outlined">check</span></button>
+                    <button class="color-swatch" style="background-color: #fff; position: relative;" title="Custom marker color">
+                        <span class="material-symbols-outlined" style="display:block; color:rgba(27,28,26,0.7);">colorize</span>
+                        <input type="color" class="custom-color-input" id="custom-marker-color" value="#1b1c1a">
+                    </button>
+                </div>
+            </div>
+
+            <div class="action-buttons" style="margin-top: 24px;">
+                <button class="btn-action btn-action-primary" id="btn-copy-list-html">
+                    <span class="material-symbols-outlined">code</span> Copy HTML
+                </button>
+                <button class="btn-action btn-action-secondary" id="btn-copy-list-css">
+                    <span class="material-symbols-outlined">css</span> Copy CSS
+                </button>
+                <button class="btn-action btn-action-secondary" id="btn-copy-list-both">
+                    <span class="material-symbols-outlined">content_paste</span> Copy HTML + CSS
+                </button>
+                <button class="btn-action btn-action-secondary" id="btn-copy-list-text">
+                    <span class="material-symbols-outlined">notes</span> Copy Text List
+                </button>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Notification Toast -->
+    <div class="toast-notify" id="toast-notify">
+        <span class="material-symbols-outlined" style="color: #10b981;">check_circle</span>
+        <span id="toast-message">Copied to clipboard!</span>
+    </div>
+
+    <script src="js/list-builder.js"></script>
+</body>
+</html>
+
