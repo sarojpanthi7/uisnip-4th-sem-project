@@ -4,6 +4,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let allCategories = [];
     let allComponents = [];
     let currentState = {};
+    let touchedControls = new Set();
     let activeTab = 'html';
 
     // DOM Elements
@@ -332,6 +333,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Initialize state
         currentState = {};
+        touchedControls = new Set();
         controls.forEach(ctrl => {
             currentState[ctrl.id] = ctrl.default;
         });
@@ -349,6 +351,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 const input = group.querySelector('input');
                 input.addEventListener('input', (e) => {
                     currentState[ctrl.id] = e.target.value;
+                    touchedControls.add(ctrl.id);
                     updateLivePreview();
                 });
             } else if (ctrl.type === 'select') {
@@ -371,6 +374,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         buttons.forEach(b => b.classList.remove('active'));
                         btn.classList.add('active');
                         currentState[ctrl.id] = btn.getAttribute('data-val');
+                        touchedControls.add(ctrl.id);
                         updateLivePreview();
                     });
                 });
@@ -388,6 +392,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 slider.addEventListener('input', (e) => {
                     currentState[ctrl.id] = e.target.value;
                     valDisplay.textContent = `${e.target.value}${unit}`;
+                    touchedControls.add(ctrl.id);
                     updateLivePreview();
                 });
             } else if (ctrl.type === 'color') {
@@ -421,6 +426,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         swatches.forEach(s => s.classList.remove('active'));
                         swatch.classList.add('active');
                         currentState[ctrl.id] = swatch.getAttribute('data-color');
+                        touchedControls.add(ctrl.id);
                         updateLivePreview();
                     });
                 });
@@ -431,6 +437,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                         swatches.forEach(s => s.classList.remove('active'));
                         currentState[ctrl.id] = e.target.value;
                         pickerInput.parentElement.style.backgroundColor = e.target.value;
+                        touchedControls.add(ctrl.id);
                         updateLivePreview();
                     });
                 }
@@ -447,8 +454,24 @@ document.addEventListener('DOMContentLoaded', async () => {
     function updateLivePreview() {
         if (!currentComponent) return;
 
-        // Render fresh HTML template
         let htmlMarkup = currentComponent.html_code;
+        let customizedCss = currentComponent.css_code;
+
+        // Preserve exact admin-saved HTML, CSS, and hover rules before any user customization
+        if (touchedControls.size === 0) {
+            demoContainer.innerHTML = htmlMarkup;
+            dynamicStyleTag.textContent = customizedCss;
+            if (codeSnippetHtml) codeSnippetHtml.innerHTML = highlightHTML(htmlMarkup);
+            if (codeSnippetCss) codeSnippetCss.innerHTML = highlightCSS(customizedCss);
+            window._activeCustomHtml = htmlMarkup;
+            window._activeCustomCss = customizedCss;
+            return;
+        }
+
+        const updateRule = window.UISNIP_CSS
+            ? window.UISNIP_CSS.updateCssRule
+            : (css) => css;
+
         const isDlComponent = /^<dl\b/i.test(htmlMarkup.trim());
         const isListComponent = /^<(ul|ol|dl)\b/i.test(htmlMarkup.trim()) || currentComponent.category_slug === 'lists';
         const isInputComponent = currentComponent.category_slug === 'inputs' || /uisnip-input/.test(htmlMarkup) || /^<input\b/i.test(htmlMarkup.trim());
@@ -464,39 +487,34 @@ document.addEventListener('DOMContentLoaded', async () => {
             return `rgba(${(num >> 16) & 255}, ${(num >> 8) & 255}, ${num & 255}, ${alpha})`;
         }
 
-        if (isListComponent && currentState.listType) {
+        if (isListComponent && touchedControls.has('listType') && currentState.listType) {
             const targetTag = currentState.listType === 'OL' ? 'ol' : 'ul';
             htmlMarkup = htmlMarkup
                 .replace(/^<(ul|ol)\b/i, `<${targetTag}`)
                 .replace(/<\/(ul|ol)>\s*$/i, `</${targetTag}>`);
         }
 
-        // If text variable present, update relevant text inside markup
-        if (currentState.text) {
-            // Replace inside button text or title
+        if (touchedControls.has('text') && currentState.text !== undefined) {
+            htmlMarkup = htmlMarkup
+                .replace(/(<span class="btn-text">)([^<]*)(<\/span>)/g, (m, open, _old, close) => `${open}${currentState.text}${close}`)
+                .replace(/(<h3 class="card-title">)([^<]*)(<\/h3>)/g, (m, open, _old, close) => `${open}${currentState.text}${close}`)
+                .replace(/(<div class="stepper-text">)([^<]*)(<\/div>)/g, (m, open, _old, close) => `${open}${currentState.text}${close}`)
+                .replace(/(<label class="uisnip-input-label">)([^<]*)(<\/label>)/g, (m, open, _old, close) => `${open}${currentState.text}${close}`);
+        }
+
+        if (touchedControls.has('badgeText') && currentState.badgeText !== undefined) {
             htmlMarkup = htmlMarkup.replace(
-                /(<span class="btn-text">)([^<]*)(<\/span>)/g,
-                (m, open, _old, close) => `${open}${currentState.text}${close}`
-            );
-            htmlMarkup = htmlMarkup.replace(
-                /(<h3 class="card-title">)([^<]*)(<\/h3>)/g,
-                (m, open, _old, close) => `${open}${currentState.text}${close}`
-            );
-            htmlMarkup = htmlMarkup.replace(
-                /(<div class="stepper-text">)([^<]*)(<\/div>)/g,
-                (m, open, _old, close) => `${open}${currentState.text}${close}`
-            );
-            htmlMarkup = htmlMarkup.replace(
-                /(<label class="uisnip-input-label">)([^<]*)(<\/label>)/g,
-                (m, open, _old, close) => `${open}${currentState.text}${close}`
+                /(<span class="card-badge">)([^<]*)(<\/span>)/g,
+                (m, open, _old, close) => `${open}${currentState.badgeText}${close}`
             );
         }
 
         demoContainer.innerHTML = htmlMarkup;
-
-        // Find primary element to apply styles
         const targetElement = demoContainer.firstElementChild;
-        let customizedCss = currentComponent.css_code;
+        if (touchedControls.has('badgeText') && currentState.badgeText === '') {
+            const badgeEl = demoContainer.querySelector('.card-badge');
+            if (badgeEl) badgeEl.style.display = 'none';
+        }
 
         if (isDlComponent) {
             const termColor = currentState.bgColor || '#1b1c1a';
@@ -619,153 +637,113 @@ document.addEventListener('DOMContentLoaded', async () => {
                 .replace(/(\.stepper-progress\s*\{[\s\S]*?background:\s*)([^;]+)(;)/i, `$1${accent}$3`);
             dynamicStyleTag.textContent = customizedCss;
         } else if (isDockComponent) {
-            const radius = currentState.radius !== undefined ? parseInt(currentState.radius, 10) : 9999;
-            const padX = currentState.padX !== undefined ? parseInt(currentState.padX, 10) : 16;
-            const accent = currentState.bgColor || '#111827';
-            const variant = currentState.variant || 'Filled';
-
-            if (targetElement) {
-                targetElement.style.borderRadius = `${radius}px`;
-                targetElement.style.padding = `10px ${padX}px`;
+            if (touchedControls.has('radius') && currentState.radius !== undefined) {
+                customizedCss = updateRule(customizedCss, { 'border-radius': `${parseInt(currentState.radius, 10)}px` });
+            }
+            if (touchedControls.has('padX') && currentState.padX !== undefined) {
+                customizedCss = updateRule(customizedCss, { padding: `10px ${parseInt(currentState.padX, 10)}px` });
+            }
+            if (touchedControls.has('variant') || touchedControls.has('bgColor')) {
+                const accent = currentState.bgColor || '#111827';
+                const variant = currentState.variant || 'Filled';
+                if (/\.dock-item\.active\s*\{/.test(customizedCss)) {
+                    customizedCss = updateRule(customizedCss, {
+                        background: accent,
+                        color: accent.toLowerCase() === '#ffffff' ? '#1b1c1a' : '#ffffff'
+                    }, '\\.dock-item\\.active');
+                }
                 if (variant === 'Outline') {
-                    targetElement.style.background = 'transparent';
-                    targetElement.style.border = `2px solid ${accent}`;
+                    customizedCss = updateRule(customizedCss, { background: 'transparent', border: `2px solid ${accent}` });
                 } else if (variant === 'Ghost') {
-                    targetElement.style.background = 'transparent';
-                    targetElement.style.border = 'none';
+                    customizedCss = updateRule(customizedCss, { background: 'transparent', border: 'none' });
+                } else {
+                    customizedCss = updateRule(customizedCss, {
+                        background: 'rgba(255, 255, 255, 0.88)',
+                        border: '1px solid rgba(229, 231, 235, 0.8)'
+                    });
                 }
             }
-            const activeItem = demoContainer.querySelector('.dock-item.active');
-            if (activeItem) {
-                activeItem.style.background = accent;
-            }
-            customizedCss = customizedCss
-                .replace(/(\.uisnip-dock\s*\{[\s\S]*?border-radius:\s*)([^;]+)(;)/i, `$1${radius}px$3`)
-                .replace(/(\.uisnip-dock\s*\{[\s\S]*?padding:\s*)([^;]+)(;)/i, `$110px ${padX}px$3`)
-                .replace(/(\.dock-item\.active\s*\{[\s\S]*?background:\s*)([^;]+)(;)/i, `$1${accent}$3`);
             dynamicStyleTag.textContent = customizedCss;
         } else if (isCardComponent) {
-            const radius = currentState.radius !== undefined ? parseInt(currentState.radius, 10) : 14;
-            const padX = currentState.padX !== undefined ? parseInt(currentState.padX, 10) : 20;
-            const padY = currentState.padY !== undefined ? parseInt(currentState.padY, 10) : 20;
             const accent = currentState.bgColor || '#1b1c1a';
             const cardStyle = currentState.cardStyle || currentState.variant || 'Default';
-            const badgeEl = demoContainer.querySelector('.card-badge');
-            const actionEl = demoContainer.querySelector('.card-action');
-
-            if (targetElement) {
-                targetElement.style.borderRadius = `${radius}px`;
-                targetElement.style.padding = `${padY}px ${padX}px`;
-                if (cardStyle === 'Elevated') {
-                    targetElement.style.backgroundColor = '#ffffff';
-                    targetElement.style.border = '1px solid rgba(27, 28, 26, 0.08)';
-                    targetElement.style.boxShadow = '0 12px 28px rgba(27, 28, 26, 0.12)';
-                } else if (cardStyle === 'Tinted') {
-                    targetElement.style.backgroundColor = hexToRgba(accent, 0.06);
-                    targetElement.style.border = `1px solid ${hexToRgba(accent, 0.25)}`;
-                    targetElement.style.boxShadow = 'none';
-                } else {
-                    targetElement.style.backgroundColor = '#ffffff';
-                    targetElement.style.border = '1px solid rgba(27, 28, 26, 0.12)';
-                    targetElement.style.boxShadow = '0 4px 16px rgba(27, 28, 26, 0.06)';
+            if (touchedControls.has('radius') && currentState.radius !== undefined) {
+                customizedCss = updateRule(customizedCss, { 'border-radius': `${parseInt(currentState.radius, 10)}px` });
+            }
+            if ((touchedControls.has('padX') || touchedControls.has('padY')) && (currentState.padX !== undefined || currentState.padY !== undefined)) {
+                customizedCss = updateRule(customizedCss, { padding: `${parseInt(currentState.padY ?? 20, 10)}px ${parseInt(currentState.padX ?? 20, 10)}px` });
+            }
+            if (touchedControls.has('bgColor')) {
+                if (/\.card-badge\s*\{/.test(customizedCss)) {
+                    customizedCss = updateRule(customizedCss, { background: hexToRgba(accent, 0.12), color: accent }, '\\.card-badge');
+                }
+                if (/\.card-action\s*\{/.test(customizedCss)) {
+                    customizedCss = updateRule(customizedCss, {
+                        background: accent,
+                        color: accent.toLowerCase() === '#ffffff' ? '#1b1c1a' : '#ffffff'
+                    }, '\\.card-action');
                 }
             }
-            if (badgeEl) {
-                badgeEl.style.background = hexToRgba(accent, 0.12);
-                badgeEl.style.color = accent;
-            }
-            if (actionEl) {
-                actionEl.style.background = accent;
-                actionEl.style.color = accent.toLowerCase() === '#ffffff' ? '#1b1c1a' : '#ffffff';
-            }
-
-            customizedCss = customizedCss
-                .replace(/(\.uisnip-card\s*\{[\s\S]*?border-radius:\s*)([^;]+)(;)/i, `$1${radius}px$3`)
-                .replace(/(\.uisnip-card\s*\{[\s\S]*?padding:\s*)([^;]+)(;)/i, `$1${padY}px ${padX}px$3`)
-                .replace(/(\.card-badge\s*\{[\s\S]*?background:\s*)([^;\n]+)(;[\s\S]*?color:\s*)([^;\n]+)(;)/i, `$1${hexToRgba(accent, 0.12)}$3${accent}$5`)
-                .replace(/(\.card-action\s*\{[\s\S]*?background:\s*)([^;\n]+)(;)/i, `$1${accent}$3`);
-            if (cardStyle === 'Elevated') {
-                customizedCss = customizedCss
-                    .replace(/(\.uisnip-card\s*\{[\s\S]*?background-color:\s*)([^;]+)(;)/i, `$1#ffffff$3`)
-                    .replace(/(\.uisnip-card\s*\{[\s\S]*?box-shadow:\s*)([^;]+)(;)/i, `$10 12px 28px rgba(27, 28, 26, 0.12)$3`);
-            } else if (cardStyle === 'Tinted') {
-                customizedCss = customizedCss
-                    .replace(/(\.uisnip-card\s*\{[\s\S]*?background-color:\s*)([^;]+)(;)/i, `$1${hexToRgba(accent, 0.06)}$3`)
-                    .replace(/(\.uisnip-card\s*\{[\s\S]*?border:\s*)([^;]+)(;)/i, `$11px solid ${hexToRgba(accent, 0.25)}$3`)
-                    .replace(/(\.uisnip-card\s*\{[\s\S]*?box-shadow:\s*)([^;]+)(;)/i, `$1none$3`);
+            if (touchedControls.has('cardStyle') || touchedControls.has('variant') || touchedControls.has('bgColor')) {
+                if (cardStyle === 'Elevated') {
+                    customizedCss = updateRule(customizedCss, {
+                        'background-color': '#ffffff',
+                        border: '1px solid rgba(27, 28, 26, 0.08)',
+                        'box-shadow': '0 12px 28px rgba(27, 28, 26, 0.12)'
+                    });
+                } else if (cardStyle === 'Tinted') {
+                    customizedCss = updateRule(customizedCss, {
+                        'background-color': hexToRgba(accent, 0.06),
+                        border: `1px solid ${hexToRgba(accent, 0.25)}`,
+                        'box-shadow': 'none'
+                    });
+                } else if (touchedControls.has('cardStyle') || touchedControls.has('variant')) {
+                    customizedCss = updateRule(customizedCss, {
+                        'background-color': '#ffffff',
+                        border: '1px solid rgba(27, 28, 26, 0.12)',
+                        'box-shadow': '0 4px 16px rgba(27, 28, 26, 0.06)'
+                    });
+                }
             }
             dynamicStyleTag.textContent = customizedCss;
         } else {
-            if (targetElement) {
-                // Apply Sliders
-                if (currentState.radius !== undefined) {
-                    targetElement.style.borderRadius = `${currentState.radius}px`;
+            if (touchedControls.has('radius') && currentState.radius !== undefined) {
+                customizedCss = updateRule(customizedCss, { 'border-radius': `${currentState.radius}px` });
+            }
+            if ((touchedControls.has('padX') || touchedControls.has('padY')) && (currentState.padX !== undefined || currentState.padY !== undefined)) {
+                customizedCss = updateRule(customizedCss, { padding: `${currentState.padY ?? 12}px ${currentState.padX ?? 32}px` });
+            }
+            if (touchedControls.has('size') && currentState.size) {
+                const sizeMap = { Small: '12px', Medium: '14px', Large: '16px' };
+                if (sizeMap[currentState.size]) {
+                    customizedCss = updateRule(customizedCss, { 'font-size': sizeMap[currentState.size] });
                 }
-                if (currentState.padX !== undefined && currentState.padY !== undefined) {
-                    targetElement.style.padding = `${currentState.padY}px ${currentState.padX}px`;
-                } else if (currentState.padX !== undefined) {
-                    targetElement.style.paddingLeft = `${currentState.padX}px`;
-                    targetElement.style.paddingRight = `${currentState.padX}px`;
-                } else if (currentState.padY !== undefined) {
-                    targetElement.style.paddingTop = `${currentState.padY}px`;
-                    targetElement.style.paddingBottom = `${currentState.padY}px`;
-                }
-
-                // Apply Size
-                if (currentState.size) {
-                    if (currentState.size === 'Small') {
-                        targetElement.style.fontSize = '12px';
-                        targetElement.style.transform = 'scale(0.9)';
-                    } else if (currentState.size === 'Medium') {
-                        targetElement.style.fontSize = '14px';
-                        targetElement.style.transform = 'scale(1)';
-                    } else if (currentState.size === 'Large') {
-                        targetElement.style.fontSize = '18px';
-                        targetElement.style.transform = 'scale(1.1)';
-                    }
-                }
-
-                // Apply Color & Variant
-                const color = currentState.bgColor || '#1b1c1a';
+            }
+            if (touchedControls.has('variant') || touchedControls.has('bgColor')) {
+                const color = (currentState.bgColor || '#1b1c1a').toLowerCase();
                 const variant = currentState.variant || 'Filled';
-
-                if (variant === 'Filled') {
-                    targetElement.style.backgroundColor = color;
-                    targetElement.style.borderColor = 'transparent';
-                    targetElement.style.color = (color === '#ffffff' || color === '#fff') ? '#111827' : '#ffffff';
-                } else if (variant === 'Outline') {
-                    targetElement.style.backgroundColor = 'transparent';
-                    targetElement.style.borderColor = color;
-                    targetElement.style.borderWidth = '2px';
-                    targetElement.style.borderStyle = 'solid';
-                    targetElement.style.color = color;
+                if (variant === 'Outline') {
+                    customizedCss = updateRule(customizedCss, {
+                        'background-color': 'transparent',
+                        color,
+                        border: `2px solid ${color}`
+                    });
                 } else if (variant === 'Ghost') {
-                    targetElement.style.backgroundColor = 'transparent';
-                    targetElement.style.border = 'none';
-                    targetElement.style.color = color;
-                }
-            }
-
-            if (currentState.radius !== undefined) {
-                customizedCss = customizedCss.replace(/border-radius:\s*[^;]+;/g, `border-radius: ${currentState.radius}px;`);
-            }
-            if (currentState.padX !== undefined && currentState.padY !== undefined) {
-                customizedCss = customizedCss.replace(/padding:\s*[^;]+;/g, `padding: ${currentState.padY}px ${currentState.padX}px;`);
-            }
-            if (currentState.bgColor) {
-                if (currentState.variant === 'Outline') {
-                    customizedCss = customizedCss
-                        .replace(/background(-color)?:\s*[^;]+;/g, `background-color: transparent;\n  border: 2px solid ${currentState.bgColor};`)
-                        .replace(/color:\s*[^;]+;/g, `color: ${currentState.bgColor};`);
-                } else if (currentState.variant === 'Ghost') {
-                    customizedCss = customizedCss
-                        .replace(/background(-color)?:\s*[^;]+;/g, `background-color: transparent;\n  border: none;`)
-                        .replace(/color:\s*[^;]+;/g, `color: ${currentState.bgColor};`);
+                    customizedCss = updateRule(customizedCss, {
+                        'background-color': 'transparent',
+                        color,
+                        border: 'none'
+                    });
                 } else {
-                    customizedCss = customizedCss
-                        .replace(/background(-color)?:\s*[^;]+;/g, `background-color: ${currentState.bgColor};`);
+                    const textColor = (color === '#ffffff' || color === '#fff') ? '#1b1c1a' : '#ffffff';
+                    customizedCss = updateRule(customizedCss, {
+                        'background-color': color,
+                        color: textColor,
+                        border: 'none'
+                    });
                 }
             }
+            dynamicStyleTag.textContent = customizedCss;
         }
 
         // Populate Code Snippet Displays

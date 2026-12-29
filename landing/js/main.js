@@ -69,7 +69,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (favoritesStyles) {
                 favoritesStyles.textContent = items
-                    .map(comp => comp.css_code ? `/* ${comp.name} */\n${comp.css_code}` : '')
+                    .map(comp => {
+                        if (!comp.css_code) return '';
+                        const scoped = window.UISNIP_CSS
+                            ? window.UISNIP_CSS.scopeComponentCss(comp.css_code, `.uisnip-scope-${comp.id}`)
+                            : comp.css_code;
+                        return `/* ${comp.name} */\n${scoped}`;
+                    })
                     .join('\n\n');
             }
 
@@ -90,7 +96,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 return `
                     <div class="component-card ${variantClass}">
                         <a href="${targetUrl}" class="favorite-preview-box" aria-label="Preview ${compName}">
-                            <div style="pointer-events: none; transform: scale(0.95); display: flex; align-items: center; justify-content: center; width: 100%;">
+                            <div class="uisnip-scope-${comp.id}" style="pointer-events: none; transform: scale(0.95); display: flex; align-items: center; justify-content: center; width: 100%;">
                                 ${comp.html_code || ''}
                             </div>
                         </a>

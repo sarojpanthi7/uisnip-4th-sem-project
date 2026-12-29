@@ -47,8 +47,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             name: 'Modular Card',
             desc: 'Clean responsive card snippet for structured content.',
             tags: 'Pure HTML & CSS, Cards, Responsive',
-            html: `<div class="uisnip-card">\n  <span class="card-badge">Featured</span>\n  <h3 class="card-title">Modular Card</h3>\n  <p class="card-desc">Clean responsive container crafted for scannable content blocks.</p>\n  <button type="button" class="card-action">Learn More</button>\n</div>`,
-            css: `.uisnip-card {\n  width: 100%;\n  max-width: 280px;\n  box-sizing: border-box;\n  background-color: #ffffff;\n  color: #1b1c1a;\n  border: 1px solid rgba(27, 28, 26, 0.12);\n  border-radius: 14px;\n  padding: 20px 20px;\n  box-shadow: 0 4px 16px rgba(27, 28, 26, 0.06);\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n.uisnip-card .card-badge {\n  align-self: flex-start;\n  padding: 3px 10px;\n  border-radius: 9999px;\n  font-size: 11px;\n  font-weight: 700;\n  background: rgba(27, 28, 26, 0.08);\n  color: #1b1c1a;\n}\n\n.uisnip-card .card-title {\n  margin: 0;\n  font-size: 17px;\n  font-weight: 700;\n}\n\n.uisnip-card .card-desc {\n  margin: 0;\n  font-size: 13px;\n  line-height: 1.5;\n  opacity: 0.72;\n}\n\n.uisnip-card .card-action {\n  margin-top: 4px;\n  align-self: flex-start;\n  padding: 8px 14px;\n  border-radius: 8px;\n  border: none;\n  background: #1b1c1a;\n  color: #ffffff;\n  font-size: 12px;\n  font-weight: 600;\n  cursor: pointer;\n}`
+            html: `<div class="uisnip-card">\n  <span class="card-badge">New</span>\n  <h3 class="card-title">Modular Card</h3>\n  <p class="card-desc">Clean responsive container crafted for scannable content blocks.</p>\n  <button type="button" class="card-action">Learn More</button>\n</div>`,
+            css: `.uisnip-card {\n  width: 100%;\n  max-width: 280px;\n  box-sizing: border-box;\n  background-color: #ffffff;\n  color: #1b1c1a;\n  border: 1px solid rgba(27, 28, 26, 0.12);\n  border-radius: 14px;\n  padding: 20px 20px;\n  box-shadow: 0 4px 16px rgba(27, 28, 26, 0.06);\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n.uisnip-card .card-badge {\n  align-self: flex-start;\n  padding: 3px 10px;\n  border-radius: 9999px;\n  font-size: 11px;\n  font-weight: 700;\n  background: rgba(27, 28, 26, 0.08);\n  color: #1b1c1a;\n}\n\n.uisnip-card .card-badge:empty {\n  display: none;\n}\n\n.uisnip-card .card-title {\n  margin: 0;\n  font-size: 17px;\n  font-weight: 700;\n}\n\n.uisnip-card .card-desc {\n  margin: 0;\n  font-size: 13px;\n  line-height: 1.5;\n  opacity: 0.72;\n}\n\n.uisnip-card .card-action {\n  margin-top: 4px;\n  align-self: flex-start;\n  padding: 8px 14px;\n  border-radius: 8px;\n  border: none;\n  background: #1b1c1a;\n  color: #ffffff;\n  font-size: 12px;\n  font-weight: 600;\n  cursor: pointer;\n}`
         },
         navigation: {
             categorySlug: 'navigation',
@@ -181,7 +181,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 ]
             },
             card: {
-                textLabel: 'Card Title',
+                textControls: [
+                    { id: 'pg-var-text', label: 'Card Title', placeholder: 'Card heading' },
+                    { id: 'pg-var-badge', label: 'Badge Text', placeholder: 'Blank to hide' }
+                ],
                 variantLabel: 'Card Style',
                 variantOptions: ['Default', 'Elevated', 'Tinted'],
                 colorLabel: 'Accent Color',
@@ -263,14 +266,18 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         const sections = [];
 
-        if (cfg.textLabel) {
+        const textControls = cfg.textControls || (cfg.textLabel ? [{ id: 'pg-var-text', label: cfg.textLabel, placeholder: '' }] : []);
+        if (textControls.length > 0) {
+            const rowsHtml = textControls.map(tc => `
+                <div class="config-row">
+                    <div class="config-label">${tc.label}</div>
+                    <input type="text" id="${tc.id}" class="form-input" style="width: 140px;" placeholder="${tc.placeholder || ''}" value="">
+                </div>
+            `).join('');
             sections.push(`
                 <div class="config-section">
                     <h4>Content Variable</h4>
-                    <div class="config-row">
-                        <div class="config-label">${cfg.textLabel}</div>
-                        <input type="text" id="pg-var-text" class="form-input" style="width: 140px;" value="">
-                    </div>
+                    ${rowsHtml}
                 </div>
             `);
         }
@@ -378,6 +385,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const ruleMatch = css.match(targetRuleRegex) || css.match(/[^{}]+\{([\s\S]*?)\}/);
 
         const pgText = document.getElementById('pg-var-text');
+        const pgBadge = document.getElementById('pg-var-badge');
         const pgVariant = document.getElementById('pg-var-variant');
         const pgColor = document.getElementById('pg-var-color');
 
@@ -470,10 +478,16 @@ document.addEventListener('DOMContentLoaded', async () => {
                 pgText.value = textMatch[1];
             }
         }
+
+        if (pgBadge) {
+            const badgeMatch = htmlTextarea.value.match(/<span class="card-badge">([^<]*)<\/span>/);
+            pgBadge.value = badgeMatch ? badgeMatch[1] : '';
+        }
     }
 
     function bindPlaygroundEvents(profile) {
         const pgText = document.getElementById('pg-var-text');
+        const pgBadge = document.getElementById('pg-var-badge');
         const pgVariant = document.getElementById('pg-var-variant');
         const pgColor = document.getElementById('pg-var-color');
         const pgRadius = document.getElementById('pg-var-radius');
@@ -509,6 +523,21 @@ document.addEventListener('DOMContentLoaded', async () => {
 
                 htmlTextarea.value = htmlMarkup;
                 renderPreview();
+            });
+        }
+
+        if (pgBadge) {
+            pgBadge.addEventListener('input', (e) => {
+                const badgeText = e.target.value;
+                let htmlMarkup = htmlTextarea.value;
+                if (/(<span class="card-badge">)([^<]*)(<\/span>)/.test(htmlMarkup)) {
+                    htmlMarkup = htmlMarkup.replace(
+                        /(<span class="card-badge">)([^<]*)(<\/span>)/g,
+                        (m, open, _old, close) => `${open}${badgeText}${close}`
+                    );
+                    htmlTextarea.value = htmlMarkup;
+                    renderPreview();
+                }
             });
         }
 
@@ -800,6 +829,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     function buildSavedControlsSchema() {
         const profile = getEditorProfile();
         const pgText = document.getElementById('pg-var-text');
+        const pgBadge = document.getElementById('pg-var-badge');
         const pgVariant = document.getElementById('pg-var-variant');
         const pgColor = document.getElementById('pg-var-color');
         const pgRadius = document.getElementById('pg-var-radius');
@@ -844,6 +874,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             return {
                 controls: [
                     { id: 'text', type: 'text', label: 'Card Title', default: pgText ? pgText.value : 'Modular Card' },
+                    { id: 'badgeText', type: 'text', label: 'Badge Text', default: pgBadge ? pgBadge.value : 'New' },
                     { id: 'cardStyle', type: 'select', label: 'Card Style', options: ['Default', 'Elevated', 'Tinted'], default: pgVariant ? pgVariant.value : 'Default' },
                     { id: 'radius', type: 'slider', label: 'Border Radius', min: 0, max: 32, unit: 'px', default: pgRadius ? parseInt(pgRadius.value, 10) : 14 },
                     { id: 'padX', type: 'slider', label: 'Padding X', min: 8, max: 40, unit: 'px', default: pgPadX ? parseInt(pgPadX.value, 10) : 20 },

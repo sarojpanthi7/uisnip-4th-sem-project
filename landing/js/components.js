@@ -38,13 +38,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
-    // 2. Inject CSS Styles for All Previews
+    // 2. Inject CSS Styles for All Previews (scoped per component ID so shared class names do not collide)
     function injectAllStyles() {
         if (!injectedStyles) return;
         let combinedCss = '';
         allComponents.forEach(comp => {
             if (comp.css_code) {
-                combinedCss += `\n/* Component ${comp.id}: ${comp.name} */\n` + comp.css_code + '\n';
+                const scoped = window.UISNIP_CSS
+                    ? window.UISNIP_CSS.scopeComponentCss(comp.css_code, `.uisnip-scope-${comp.id}`)
+                    : comp.css_code;
+                combinedCss += `\n/* Component ${comp.id}: ${comp.name} */\n${scoped}\n`;
             }
         });
         injectedStyles.textContent = combinedCss;
@@ -199,7 +202,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
             card.innerHTML = `
                 <div class="card-preview-container">
-                    <div style="pointer-events: none; transform: scale(0.95); display: flex; align-items: center; justify-content: center; width: 100%;">
+                    <div class="uisnip-scope-${comp.id}" style="pointer-events: none; transform: scale(0.95); display: flex; align-items: center; justify-content: center; width: 100%;">
                         ${comp.html_code}
                     </div>
                 </div>
