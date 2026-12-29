@@ -75,37 +75,34 @@ document.addEventListener('DOMContentLoaded', () => {
 
             favoritesGrid.innerHTML = items.map((comp, idx) => {
                 const variantClass = `component-card-${(idx % 4) + 1}`;
-                const detailUrl = `component.html?slug=${encodeURIComponent(comp.slug)}`;
+                const isListCard = comp.category_slug === 'lists';
+                const targetUrl = isListCard
+                    ? 'lists.html'
+                    : `component.html?slug=${encodeURIComponent(comp.slug)}`;
+                const ctaLabel = isListCard ? 'OPEN LIST BUILDER' : 'GET SNIPPET';
                 const categoryName = escapeText(comp.category_name || 'Component');
                 const compName = escapeText(comp.name);
                 const compDesc = escapeText(comp.description || 'Modular HTML and CSS snippet ready for your project.');
-                const likes = Number(comp.likes) || 0;
                 const featuredBadge = comp.is_featured
                     ? `<span style="display:inline-flex; align-items:center; gap:3px; font-size:10px; font-weight:700; color:var(--color-charcoal); background:rgba(27,28,26,0.06); padding:3px 8px; border-radius:9999px;"><span class="material-symbols-outlined" style="font-size:12px;">star</span> Featured</span>`
                     : '';
 
                 return `
                     <div class="component-card ${variantClass}">
-                        <a href="${detailUrl}" class="favorite-preview-box" aria-label="Preview ${compName}">
+                        <a href="${targetUrl}" class="favorite-preview-box" aria-label="Preview ${compName}">
                             <div style="pointer-events: none; transform: scale(0.95); display: flex; align-items: center; justify-content: center; width: 100%;">
                                 ${comp.html_code || ''}
                             </div>
                         </a>
                         <div class="favorite-card-meta">
-                            <div style="display:flex; align-items:center; gap:6px;">
-                                <span class="favorite-cat-pill">${categoryName}</span>
-                                ${featuredBadge}
-                            </div>
-                            <span class="favorite-likes">
-                                <span class="material-symbols-outlined" style="font-size: 14px; color: var(--color-tertiary);">favorite</span>
-                                ${likes}
-                            </span>
+                            <span class="favorite-cat-pill">${categoryName}</span>
+                            ${featuredBadge}
                         </div>
-                        <a href="${detailUrl}">
+                        <a href="${targetUrl}">
                             <h4 class="component-title">${compName}</h4>
                         </a>
                         <p class="component-desc">${compDesc}</p>
-                        <a href="${detailUrl}" class="btn-secondary favorite-card-link">GET SNIPPET</a>
+                        <a href="${targetUrl}" class="btn-secondary favorite-card-link">${ctaLabel}</a>
                     </div>
                 `;
             }).join('');

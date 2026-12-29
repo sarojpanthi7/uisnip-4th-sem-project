@@ -112,6 +112,14 @@
             position: relative;
             overflow: hidden;
         }
+        .tag-action-btn {
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .tag-action-btn:hover {
+            border-color: var(--color-charcoal);
+            background: rgba(27, 28, 26, 0.04);
+        }
         .toast-notify {
             position: fixed;
             bottom: 24px;
@@ -253,7 +261,9 @@
                 <div class="tag"><span class="material-symbols-outlined">format_list_bulleted</span> UL (Bullet / Dash / Check)</div>
                 <div class="tag"><span class="material-symbols-outlined">format_list_numbered</span> OL</div>
                 <div class="tag"><span class="material-symbols-outlined">notes</span> DL / DT / DD</div>
-                <div class="tag"><span class="material-symbols-outlined">content_copy</span> One-Click Copy</div>
+                <button type="button" class="tag tag-action-btn" id="btn-one-click-copy" title="Copy entire HTML + CSS">
+                    <span class="material-symbols-outlined">content_copy</span> One-Click Copy
+                </button>
             </div>
 
             <!-- Live Preview Area -->

@@ -133,7 +133,6 @@ async function initDatabase() {
         },
         html_code: `<button class="uisnip-glow-btn">
   <span class="btn-text">Explore Library</span>
-  <span class="material-symbols-outlined">bolt</span>
 </button>`,
         css_code: `.uisnip-glow-btn {
   background: linear-gradient(135deg, #7928ca, #ff0080);
@@ -159,85 +158,69 @@ async function initDatabase() {
 }`
       },
       {
-        name: 'Modern Glass Card',
-        slug: 'modern-glass-card',
-        category_id: catMap['cards'],
-        description: 'Sleek frosted glass card snippet with backdrop blur and responsive layout.',
+        name: 'Editorial Feature List',
+        slug: 'editorial-feature-list',
+        category_id: catMap['lists'],
+        description: 'Structured list snippet with indexed badges. Build your own UL, OL, or DL list.',
         status: 'published',
-        tags: ['Glassmorphism', 'Responsive', 'Modern'],
+        tags: ['Pure HTML & CSS', 'Lists', 'Responsive'],
         variables: {
           controls: [
-            { id: 'text', type: 'text', label: 'Card Title', default: 'Sculpt Your UI' },
-            { id: 'variant', type: 'select', label: 'Variant', options: ['Filled', 'Outline', 'Ghost'], default: 'Filled' },
-            { id: 'radius', type: 'slider', label: 'Border Radius', min: 4, max: 32, unit: 'px', default: 16 },
-            { id: 'padX', type: 'slider', label: 'Padding', min: 12, max: 48, unit: 'px', default: 28 },
-            { id: 'bgColor', type: 'color', label: 'Accent Color', options: ['#7c3aed', '#059669', '#2563eb', '#dc2626', '#111827'], default: '#7c3aed' }
+            { id: 'fontSize', type: 'slider', label: 'Font Size', min: 12, max: 20, unit: 'px', default: 13 },
+            { id: 'gap', type: 'slider', label: 'Item Spacing', min: 4, max: 20, unit: 'px', default: 8 },
+            { id: 'bgColor', type: 'color', label: 'Badge Accent', options: ['#1b1c1a', '#715090', '#b4136d', '#059669', '#2563eb'], default: '#1b1c1a' }
           ]
         },
-        html_code: `<div class="uisnip-card">
-  <div class="card-tag">Pro Snippet</div>
-  <h3 class="card-title">Sculpt Your UI</h3>
-  <p class="card-desc">Handcrafted modular snippets engineered for velocity and peak aesthetic standards.</p>
-  <button class="card-btn">Learn More</button>
-</div>`,
-        css_code: `.uisnip-card {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(16px);
-  border: 1px solid rgba(229, 231, 235, 0.8);
-  border-radius: 16px;
-  padding: 28px;
-  max-width: 340px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.06);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+        html_code: `<ul class="uisnip-showcase-list">
+  <li>
+    <span class="list-badge">01</span>
+    <span class="list-label">Unordered &amp; Dashed Lists</span>
+  </li>
+  <li>
+    <span class="list-badge">02</span>
+    <span class="list-label">Ordered &amp; Numbered Steps</span>
+  </li>
+  <li>
+    <span class="list-badge">03</span>
+    <span class="list-label">Description Lists (DL / DT / DD)</span>
+  </li>
+</ul>`,
+        css_code: `.uisnip-showcase-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.uisnip-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+.uisnip-showcase-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #ffffff;
+  border: 1px solid rgba(27, 28, 26, 0.08);
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1b1c1a;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
-.card-tag {
-  display: inline-block;
+.uisnip-showcase-list .list-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #1b1c1a;
+  color: #ffffff;
   font-size: 11px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 4px 10px;
-  border-radius: 9999px;
-  background: #f3e8ff;
-  color: #7c3aed;
-  margin-bottom: 14px;
-}
-
-.card-title {
-  font-size: 20px;
-  font-weight: 700;
-  color: #111827;
-  margin: 0 0 8px 0;
-}
-
-.card-desc {
-  font-size: 14px;
-  color: #6b7280;
-  line-height: 1.5;
-  margin: 0 0 20px 0;
-}
-
-.card-btn {
-  width: 100%;
-  background: #111827;
-  color: #ffffff;
-  border: none;
-  padding: 10px 16px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: opacity 0.2s;
-}
-
-.card-btn:hover {
-  opacity: 0.9;
+  flex-shrink: 0;
 }`
       },
       {
@@ -418,7 +401,7 @@ async function initDatabase() {
       }
     ];
 
-    const featuredSlugs = new Set(['primary-button', 'modern-glass-card', 'frosted-floating-dock', 'minimal-stepper']);
+    const featuredSlugs = new Set(['primary-button', 'editorial-feature-list', 'frosted-floating-dock', 'minimal-stepper']);
     for (const comp of components) {
       await query(
         `INSERT INTO components (name, slug, category_id, description, status, tags, variables, is_featured, html_code, css_code)
@@ -438,6 +421,51 @@ async function initDatabase() {
       );
     }
     console.log(`✓ Seeded ${components.length} components.`);
+  }
+
+  // Sync existing starter components (remove bolt icon on glow button & swap modern-glass-card -> editorial-feature-list)
+  await query(
+    `UPDATE components
+     SET html_code = $1, updated_at = NOW()
+     WHERE slug = 'glow-action-button' AND html_code LIKE '%bolt%'`,
+    [`<button class="uisnip-glow-btn">\n  <span class="btn-text">Explore Library</span>\n</button>`]
+  );
+
+  const listCatRes = await query("SELECT id FROM categories WHERE slug = 'lists' LIMIT 1");
+  const listCatId = listCatRes.rows[0]?.id;
+  if (listCatId) {
+    const hasFeatureList = await query("SELECT id FROM components WHERE slug = 'editorial-feature-list'");
+    if (hasFeatureList.rows.length === 0) {
+      const glassCardRes = await query("SELECT id FROM components WHERE slug = 'modern-glass-card'");
+      const listVars = JSON.stringify({
+        controls: [
+          { id: 'fontSize', type: 'slider', label: 'Font Size', min: 12, max: 20, unit: 'px', default: 13 },
+          { id: 'gap', type: 'slider', label: 'Item Spacing', min: 4, max: 20, unit: 'px', default: 8 },
+          { id: 'bgColor', type: 'color', label: 'Badge Accent', options: ['#1b1c1a', '#715090', '#b4136d', '#059669', '#2563eb'], default: '#1b1c1a' }
+        ]
+      });
+      const listHtml = `<ul class="uisnip-showcase-list">\n  <li>\n    <span class="list-badge">01</span>\n    <span class="list-label">Unordered &amp; Dashed Lists</span>\n  </li>\n  <li>\n    <span class="list-badge">02</span>\n    <span class="list-label">Ordered &amp; Numbered Steps</span>\n  </li>\n  <li>\n    <span class="list-badge">03</span>\n    <span class="list-label">Description Lists (DL / DT / DD)</span>\n  </li>\n</ul>`;
+      const listCss = `.uisnip-showcase-list {\n  list-style: none;\n  margin: 0;\n  padding: 0;\n  width: 100%;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n.uisnip-showcase-list li {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding: 10px 12px;\n  background: #ffffff;\n  border: 1px solid rgba(27, 28, 26, 0.08);\n  border-radius: 10px;\n  font-size: 13px;\n  font-weight: 600;\n  color: #1b1c1a;\n  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);\n}\n\n.uisnip-showcase-list .list-badge {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  width: 24px;\n  height: 24px;\n  border-radius: 6px;\n  background: #1b1c1a;\n  color: #ffffff;\n  font-size: 11px;\n  font-weight: 700;\n  flex-shrink: 0;\n}`;
+
+      if (glassCardRes.rows.length > 0) {
+        await query(
+          `UPDATE components
+           SET name = $1, slug = $2, category_id = $3, description = $4, tags = $5, variables = $6, html_code = $7, css_code = $8, is_featured = TRUE, updated_at = NOW()
+           WHERE id = $9`,
+          [
+            'Editorial Feature List',
+            'editorial-feature-list',
+            listCatId,
+            'Structured list snippet with indexed badges. Build your own UL, OL, or DL list.',
+            ['Pure HTML & CSS', 'Lists', 'Responsive'],
+            listVars,
+            listHtml,
+            listCss,
+            glassCardRes.rows[0].id
+          ]
+        );
+      }
+    }
   }
 
   // 4. Admin user

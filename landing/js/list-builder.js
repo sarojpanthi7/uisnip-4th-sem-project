@@ -606,10 +606,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const btnCopyCss = document.getElementById('btn-copy-list-css');
     if (btnCopyCss) btnCopyCss.addEventListener('click', () => copyText(window._listCss, btnCopyCss, 'CSS copied!'));
 
+    function getCombinedSnippet() {
+        return `<style>\n${window._listCss}\n</style>\n\n${window._listHtml}`;
+    }
+
     const btnCopyBoth = document.getElementById('btn-copy-list-both');
     if (btnCopyBoth) {
         btnCopyBoth.addEventListener('click', () => {
-            copyText(`<style>\n${window._listCss}\n</style>\n\n${window._listHtml}`, btnCopyBoth, 'HTML + CSS copied!');
+            copyText(getCombinedSnippet(), btnCopyBoth, 'HTML + CSS copied!');
+        });
+    }
+
+    const btnOneClickCopy = document.getElementById('btn-one-click-copy');
+    if (btnOneClickCopy) {
+        btnOneClickCopy.addEventListener('click', () => {
+            copyText(getCombinedSnippet(), btnOneClickCopy, 'HTML + CSS copied!');
         });
     }
 

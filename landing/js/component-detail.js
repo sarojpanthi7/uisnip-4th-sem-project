@@ -500,52 +500,69 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
             dynamicStyleTag.textContent = customizedCss;
         } else if (isListComponent) {
-            if (targetElement) {
-                if (currentState.fontSize !== undefined) targetElement.style.fontSize = `${currentState.fontSize}px`;
-                if (currentState.gap !== undefined) targetElement.style.gap = `${currentState.gap}px`;
-                if (currentState.listType === 'Dashed') {
-                    targetElement.style.listStyleType = 'none';
-                    targetElement.style.paddingLeft = '0';
-                } else if (currentState.listType === 'OL') {
-                    targetElement.style.listStyleType = 'decimal';
-                    targetElement.style.paddingLeft = '22px';
-                } else if (currentState.listType === 'UL') {
-                    targetElement.style.listStyleType = 'disc';
-                    targetElement.style.paddingLeft = '22px';
+            const isShowcaseBadgeList = /uisnip-showcase-list/.test(htmlMarkup);
+            if (isShowcaseBadgeList) {
+                if (targetElement && currentState.gap !== undefined) {
+                    targetElement.style.gap = `${currentState.gap}px`;
                 }
-            }
-
-            if (currentState.fontSize !== undefined) {
-                customizedCss = customizedCss.replace(/font-size:\s*[^;]+;/g, `font-size: ${currentState.fontSize}px;`);
-            }
-            if (currentState.gap !== undefined) {
-                customizedCss = customizedCss.replace(/gap:\s*[^;]+;/g, `gap: ${currentState.gap}px;`);
-            }
-            if (currentState.listType === 'Dashed') {
-                customizedCss = customizedCss
-                    .replace(/list-style-type:\s*[^;]+;/g, 'list-style-type: none;')
-                    .replace(/padding-left:\s*[^;]+;/g, 'padding-left: 0;');
-                if (!/::before/.test(customizedCss)) {
-                    customizedCss += `\n\n.uisnip-list li {\n  position: relative;\n  padding-left: 20px;\n}\n\n.uisnip-list li::before {\n  content: "—";\n  position: absolute;\n  left: 0;\n  color: ${currentState.bgColor || '#1b1c1a'};\n  font-weight: 700;\n}`;
+                if (currentState.fontSize !== undefined) {
+                    customizedCss = customizedCss.replace(/font-size:\s*13px;/g, `font-size: ${currentState.fontSize}px;`);
                 }
-            } else if (currentState.listType === 'OL' || currentState.listType === 'UL') {
-                const listTypeVal = currentState.listType === 'OL' ? 'decimal' : 'disc';
-                customizedCss = customizedCss
-                    .replace(/list-style-type:\s*[^;]+;/g, `list-style-type: ${listTypeVal};`)
-                    .replace(/padding-left:\s*0\s*;/g, 'padding-left: 22px;')
-                    .replace(/\n*[^{}\n]*::before\s*\{[^}]*\}/g, '');
+                if (currentState.gap !== undefined) {
+                    customizedCss = customizedCss.replace(/gap:\s*[^;]+;/, `gap: ${currentState.gap}px;`);
+                }
                 if (currentState.bgColor) {
-                    if (/::marker/.test(customizedCss)) {
-                        customizedCss = customizedCss.replace(/::marker\s*\{[^}]*\}/g, `::marker {\n  color: ${currentState.bgColor};\n  font-weight: 600;\n}`);
-                    } else {
-                        customizedCss += `\n\n.uisnip-list li::marker {\n  color: ${currentState.bgColor};\n  font-weight: 600;\n}`;
+                    customizedCss = customizedCss.replace(/(\.list-badge\s*\{[\s\S]*?background:\s*)([^;\n]+)(;)/i, `$1${currentState.bgColor}$3`);
+                }
+                dynamicStyleTag.textContent = customizedCss;
+            } else {
+                if (targetElement) {
+                    if (currentState.fontSize !== undefined) targetElement.style.fontSize = `${currentState.fontSize}px`;
+                    if (currentState.gap !== undefined) targetElement.style.gap = `${currentState.gap}px`;
+                    if (currentState.listType === 'Dashed') {
+                        targetElement.style.listStyleType = 'none';
+                        targetElement.style.paddingLeft = '0';
+                    } else if (currentState.listType === 'OL') {
+                        targetElement.style.listStyleType = 'decimal';
+                        targetElement.style.paddingLeft = '22px';
+                    } else if (currentState.listType === 'UL') {
+                        targetElement.style.listStyleType = 'disc';
+                        targetElement.style.paddingLeft = '22px';
                     }
                 }
+
+                if (currentState.fontSize !== undefined) {
+                    customizedCss = customizedCss.replace(/font-size:\s*[^;]+;/g, `font-size: ${currentState.fontSize}px;`);
+                }
+                if (currentState.gap !== undefined) {
+                    customizedCss = customizedCss.replace(/gap:\s*[^;]+;/g, `gap: ${currentState.gap}px;`);
+                }
+                if (currentState.listType === 'Dashed') {
+                    customizedCss = customizedCss
+                        .replace(/list-style-type:\s*[^;]+;/g, 'list-style-type: none;')
+                        .replace(/padding-left:\s*[^;]+;/g, 'padding-left: 0;');
+                    if (!/::before/.test(customizedCss)) {
+                        customizedCss += `\n\n.uisnip-list li {\n  position: relative;\n  padding-left: 20px;\n}\n\n.uisnip-list li::before {\n  content: "—";\n  position: absolute;\n  left: 0;\n  color: ${currentState.bgColor || '#1b1c1a'};\n  font-weight: 700;\n}`;
+                    }
+                } else if (currentState.listType === 'OL' || currentState.listType === 'UL') {
+                    const listTypeVal = currentState.listType === 'OL' ? 'decimal' : 'disc';
+                    customizedCss = customizedCss
+                        .replace(/list-style-type:\s*[^;]+;/g, `list-style-type: ${listTypeVal};`)
+                        .replace(/padding-left:\s*0\s*;/g, 'padding-left: 22px;')
+                        .replace(/\n*[^{}\n]*::before\s*\{[^}]*\}/g, '');
+                    if (currentState.bgColor) {
+                        if (/::marker/.test(customizedCss)) {
+                            customizedCss = customizedCss.replace(/::marker\s*\{[^}]*\}/g, `::marker {\n  color: ${currentState.bgColor};\n  font-weight: 600;\n}`);
+                        } else {
+                            customizedCss += `\n\n.uisnip-list li::marker {\n  color: ${currentState.bgColor};\n  font-weight: 600;\n}`;
+                        }
+                    }
+                }
+                if (currentState.bgColor && /::before/.test(customizedCss)) {
+                    customizedCss = customizedCss.replace(/::before\s*\{([\s\S]*?)color:\s*[^;]+;/g, `::before {$1color: ${currentState.bgColor};`);
+                }
+                dynamicStyleTag.textContent = customizedCss;
             }
-            if (currentState.bgColor && /::before/.test(customizedCss)) {
-                customizedCss = customizedCss.replace(/::before\s*\{([\s\S]*?)color:\s*[^;]+;/g, `::before {$1color: ${currentState.bgColor};`);
-            }
-            dynamicStyleTag.textContent = customizedCss;
         } else {
             if (targetElement) {
                 // Apply Sliders
