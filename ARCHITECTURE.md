@@ -14,6 +14,7 @@ UISNIP is a dynamic UI component library, live playground, and interactive list 
     - `icons/`
     - `images/`
     - `logos/`
+      - `favicon.svg`
   - `css/`
     - `variables.css`
     - `main.css`

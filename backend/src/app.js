@@ -21,6 +21,11 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
 // Serve static frontend files
 const rootDir = path.join(__dirname, '../../');
+const faviconPath = path.join(rootDir, 'landing/assets/logos/favicon.svg');
+app.get(['/favicon.ico', '/favicon.svg'], (req, res) => {
+  res.type('image/svg+xml');
+  res.sendFile(faviconPath);
+});
 app.use('/landing', express.static(path.join(rootDir, 'landing')));
 app.use('/admin', express.static(path.join(rootDir, 'admin')));
 
