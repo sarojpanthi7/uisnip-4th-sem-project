@@ -246,10 +246,14 @@
                             </div>
                             <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
                                 <span style="font-size: 12px; color: var(--admin-text-muted); font-weight: 500;">Quick Templates:</span>
-                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="button" style="padding: 5px 12px; font-size: 12px;">Button</button>
-                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="ul" style="padding: 5px 12px; font-size: 12px;">UL List</button>
-                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="ol" style="padding: 5px 12px; font-size: 12px;">OL List</button>
-                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="dl" style="padding: 5px 12px; font-size: 12px;">DL List</button>
+                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="button" style="padding: 5px 10px; font-size: 12px;">Button</button>
+                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="card" style="padding: 5px 10px; font-size: 12px;">Card</button>
+                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="navigation" style="padding: 5px 10px; font-size: 12px;">Navigation</button>
+                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="input" style="padding: 5px 10px; font-size: 12px;">Input</button>
+                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="loader" style="padding: 5px 10px; font-size: 12px;">Loader</button>
+                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="ul" style="padding: 5px 10px; font-size: 12px;">UL List</button>
+                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="ol" style="padding: 5px 10px; font-size: 12px;">OL List</button>
+                                <button type="button" class="btn-admin-secondary btn-template-preset" data-template="dl" style="padding: 5px 10px; font-size: 12px;">DL List</button>
                             </div>
                         </div>
                         <div style="display: flex; flex-direction: column; gap: 20px;">
@@ -309,7 +313,7 @@
         <aside class="admin-right-sidebar">
             <div class="config-header">
                 <h3>Live Preview</h3>
-                <p style="margin: 2px 0 0 0; font-size: 12px; color: var(--admin-text-muted);">Interactive real-time preview</p>
+                <p id="preview-category-subtitle" style="margin: 2px 0 0 0; font-size: 12px; color: var(--admin-text-muted);">Interactive real-time preview</p>
             </div>
             
             <div class="config-body">
@@ -318,56 +322,11 @@
                 </div>
                 
                 <div class="config-tabs">
-                    <button class="config-tab active">Interactive Playground</button>
+                    <button type="button" class="config-tab active">Interactive Playground</button>
                 </div>
 
-                <div class="config-section">
-                    <h4>Content Variable</h4>
-                    <div class="config-row">
-                        <div class="config-label">Text Content</div>
-                        <input type="text" id="pg-var-text" class="form-input" style="width: 140px;" value="Get Started">
-                    </div>
-                </div>
-
-                <div class="config-section">
-                    <h4>Appearance</h4>
-                    <div class="config-row">
-                        <div class="config-label">Variant</div>
-                        <select id="pg-var-variant" class="form-select" style="width: 140px;">
-                            <option value="Filled">Filled</option>
-                            <option value="Outline">Outline</option>
-                            <option value="Ghost">Ghost</option>
-                        </select>
-                    </div>
-                    <div class="config-row">
-                        <div class="config-label">Theme Color</div>
-                        <input type="color" id="pg-var-color" value="#1b1c1a" style="border: 1px solid var(--admin-border); width: 38px; height: 32px; cursor: pointer; border-radius: 8px; padding: 2px; background: #ffffff;">
-                    </div>
-                </div>
-
-                <div class="config-section">
-                    <h4>Spacing &amp; Radius</h4>
-                    <div class="config-row">
-                        <div class="config-label">Border Radius</div>
-                        <div style="display: flex; align-items: center; gap: 8px; width: 140px;">
-                            <input type="range" id="pg-var-radius" min="0" max="32" value="8" style="width: 100%;">
-                            <span id="pg-val-radius" style="font-size: 11px; font-family: monospace; background: var(--admin-surface); border: 1px solid var(--admin-border); padding: 2px 6px; border-radius: 6px; min-width: 34px; text-align: center;">8px</span>
-                        </div>
-                    </div>
-                    <div class="config-row">
-                        <div class="config-label">Padding X</div>
-                        <div style="display: flex; align-items: center; gap: 8px; width: 140px;">
-                            <input type="range" id="pg-var-padx" min="4" max="64" value="32" style="width: 100%;">
-                            <span id="pg-val-padx" style="font-size: 11px; font-family: monospace; background: var(--admin-surface); border: 1px solid var(--admin-border); padding: 2px 6px; border-radius: 6px; min-width: 34px; text-align: center;">32px</span>
-                        </div>
-                    </div>
-                    <div class="config-row">
-                        <div class="config-label">Padding Y</div>
-                        <div style="display: flex; align-items: center; gap: 8px; width: 140px;">
-                            <input type="range" id="pg-var-pady" min="2" max="32" value="12" style="width: 100%;">
-                            <span id="pg-val-pady" style="font-size: 11px; font-family: monospace; background: var(--admin-surface); border: 1px solid var(--admin-border); padding: 2px 6px; border-radius: 6px; min-width: 34px; text-align: center;">12px</span>
-                        </div>
-                    </div>
+                <div id="dynamic-playground-controls" style="display: flex; flex-direction: column; gap: 20px;">
+                    <!-- Category-specific playground controls injected by component-editor.js -->
                 </div>
 
             </div>

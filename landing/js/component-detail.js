@@ -454,6 +454,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const isInputComponent = currentComponent.category_slug === 'inputs' || /uisnip-input/.test(htmlMarkup) || /^<input\b/i.test(htmlMarkup.trim());
         const isStepperComponent = /uisnip-stepper/.test(htmlMarkup);
         const isDockComponent = /uisnip-dock/.test(htmlMarkup);
+        const isCardComponent = currentComponent.category_slug === 'cards' || /uisnip-card/.test(htmlMarkup);
 
         function hexToRgba(hex, alpha) {
             const clean = String(hex || '#7c3aed').replace('#', '');
@@ -642,6 +643,57 @@ document.addEventListener('DOMContentLoaded', async () => {
                 .replace(/(\.uisnip-dock\s*\{[\s\S]*?border-radius:\s*)([^;]+)(;)/i, `$1${radius}px$3`)
                 .replace(/(\.uisnip-dock\s*\{[\s\S]*?padding:\s*)([^;]+)(;)/i, `$110px ${padX}px$3`)
                 .replace(/(\.dock-item\.active\s*\{[\s\S]*?background:\s*)([^;]+)(;)/i, `$1${accent}$3`);
+            dynamicStyleTag.textContent = customizedCss;
+        } else if (isCardComponent) {
+            const radius = currentState.radius !== undefined ? parseInt(currentState.radius, 10) : 14;
+            const padX = currentState.padX !== undefined ? parseInt(currentState.padX, 10) : 20;
+            const padY = currentState.padY !== undefined ? parseInt(currentState.padY, 10) : 20;
+            const accent = currentState.bgColor || '#1b1c1a';
+            const cardStyle = currentState.cardStyle || currentState.variant || 'Default';
+            const badgeEl = demoContainer.querySelector('.card-badge');
+            const actionEl = demoContainer.querySelector('.card-action');
+
+            if (targetElement) {
+                targetElement.style.borderRadius = `${radius}px`;
+                targetElement.style.padding = `${padY}px ${padX}px`;
+                if (cardStyle === 'Elevated') {
+                    targetElement.style.backgroundColor = '#ffffff';
+                    targetElement.style.border = '1px solid rgba(27, 28, 26, 0.08)';
+                    targetElement.style.boxShadow = '0 12px 28px rgba(27, 28, 26, 0.12)';
+                } else if (cardStyle === 'Tinted') {
+                    targetElement.style.backgroundColor = hexToRgba(accent, 0.06);
+                    targetElement.style.border = `1px solid ${hexToRgba(accent, 0.25)}`;
+                    targetElement.style.boxShadow = 'none';
+                } else {
+                    targetElement.style.backgroundColor = '#ffffff';
+                    targetElement.style.border = '1px solid rgba(27, 28, 26, 0.12)';
+                    targetElement.style.boxShadow = '0 4px 16px rgba(27, 28, 26, 0.06)';
+                }
+            }
+            if (badgeEl) {
+                badgeEl.style.background = hexToRgba(accent, 0.12);
+                badgeEl.style.color = accent;
+            }
+            if (actionEl) {
+                actionEl.style.background = accent;
+                actionEl.style.color = accent.toLowerCase() === '#ffffff' ? '#1b1c1a' : '#ffffff';
+            }
+
+            customizedCss = customizedCss
+                .replace(/(\.uisnip-card\s*\{[\s\S]*?border-radius:\s*)([^;]+)(;)/i, `$1${radius}px$3`)
+                .replace(/(\.uisnip-card\s*\{[\s\S]*?padding:\s*)([^;]+)(;)/i, `$1${padY}px ${padX}px$3`)
+                .replace(/(\.card-badge\s*\{[\s\S]*?background:\s*)([^;\n]+)(;[\s\S]*?color:\s*)([^;\n]+)(;)/i, `$1${hexToRgba(accent, 0.12)}$3${accent}$5`)
+                .replace(/(\.card-action\s*\{[\s\S]*?background:\s*)([^;\n]+)(;)/i, `$1${accent}$3`);
+            if (cardStyle === 'Elevated') {
+                customizedCss = customizedCss
+                    .replace(/(\.uisnip-card\s*\{[\s\S]*?background-color:\s*)([^;]+)(;)/i, `$1#ffffff$3`)
+                    .replace(/(\.uisnip-card\s*\{[\s\S]*?box-shadow:\s*)([^;]+)(;)/i, `$10 12px 28px rgba(27, 28, 26, 0.12)$3`);
+            } else if (cardStyle === 'Tinted') {
+                customizedCss = customizedCss
+                    .replace(/(\.uisnip-card\s*\{[\s\S]*?background-color:\s*)([^;]+)(;)/i, `$1${hexToRgba(accent, 0.06)}$3`)
+                    .replace(/(\.uisnip-card\s*\{[\s\S]*?border:\s*)([^;]+)(;)/i, `$11px solid ${hexToRgba(accent, 0.25)}$3`)
+                    .replace(/(\.uisnip-card\s*\{[\s\S]*?box-shadow:\s*)([^;]+)(;)/i, `$1none$3`);
+            }
             dynamicStyleTag.textContent = customizedCss;
         } else {
             if (targetElement) {
